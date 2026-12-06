@@ -18,6 +18,12 @@ Governança, o mapa da organização e a estrutura em Notion que está por trás
 | 3 | **[04. Como Trabalhamos](handbook/pt/04_Como_Trabalhamos.md)** | As reuniões, os Papéis de Círculo e o Registo de Decisões |
 | 4 | **[09. Linguagem Comum](handbook/pt/09_Linguagem_Comum.md)** | O glossário. Vale a pena tê-lo aberto ao lado |
 
+**Se desempenha um Papel de Círculo** (Líder de Círculo, Representante do Círculo, Facilitador ou
+Secretário), o Propósito de cada Papel, as suas Responsabilidades e a forma como é preenchido estão
+na secção **[Os Papéis de Círculo](handbook/pt/04_Como_Trabalhamos.md#os-papéis-de-círculo)** do
+documento 04. Há uma versão inglesa em
+[The Circle Roles](handbook/en/04_How_We_Work_EN.md#the-circle-roles); a portuguesa é a que conta.
+
 **Se é Secretário de um Círculo**, há dois documentos a ter à mão. O **[Papel de
 Secretário](handbook/pt/04_Como_Trabalhamos.md#secretário)** — secção *Secretário* do documento 04 do
 Manual de Governança — diz *o que* o Secretário responde: Propósito, Responsabilidades e Domínio. O

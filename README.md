@@ -18,6 +18,7 @@ door, not a translation of this one.
 | You are | Read |
 |---|---|
 | New to the governance system | [`handbook/en/01_Who_We_Are_EN.md`](handbook/en/01_Who_We_Are_EN.md), then 03, 04 and the glossary in 09 |
+| Holding a Circle Role | Circle Lead, Circle Rep, Facilitator or Secretary: what each Role is for, what it is accountable for, and how it is filled, in *The Circle Roles* section of handbook document 04 · [English](handbook/en/04_How_We_Work_EN.md#the-circle-roles) · [português](handbook/pt/04_Como_Trabalhamos.md#os-papéis-de-círculo) (definitive) |
 | A Circle Secretary | **The Role** — what the Secretary is accountable for: Purpose, Accountabilities and Domain, in the *Secretary* section of handbook document 04 · [English](handbook/en/04_How_We_Work_EN.md#secretary) · [português](handbook/pt/04_Como_Trabalhamos.md#secretário) (definitive)<br>**The Manual** — how it is done, step by step · [`docs/en/secretary-manual.md`](docs/en/secretary-manual.md) · [português](docs/pt/manual-do-secretario.md) (definitive) |
 | Looking for the Handbook | [português](https://valedalama.github.io/vdl-orgdev/handbook/pt/) (definitive) · [English](https://valedalama.github.io/vdl-orgdev/handbook/en/) (translation) — the contents pages; the sources are in [`handbook/`](handbook/) |
 | Administering Notion | [`docs/data-entry-sop.md`](docs/data-entry-sop.md), [`docs/admin-guide.md`](docs/admin-guide.md) |
