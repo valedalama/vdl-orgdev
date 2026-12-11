@@ -1,0 +1,91 @@
+name: Preview graph.json from the VdL workspace
+
+# Builds the map from the NEW Notion workspace and uploads the result as an
+# artifact for a human to look at. It never commits, and it never writes the
+# repository's graph.json.
+#
+# Why a preview at all: the new workspace holds 3 circles and 8 roles today,
+# against the old one's 9 and 29. The old structure is re-imported as
+# "Inherited - to review" only after this, so building the live map from the new
+# source now would shrink the public map. See issue #19.
+#
+# Why a SEPARATE workflow, rather than a `source:` input on refresh-graph.yml as
+# issue #19 suggested: every step of that workflow is gated on its hourly-window
+# check, and adding a second condition to each — including the commit step —
+# makes "the scheduled run still builds from the old source" a claim you verify
+# by reading conditionals. Kept apart, refresh-graph.yml is not touched at all
+# and `git diff` settles it. At the switch, that file changes once (the default
+# in notion-sources.json) and this file is deleted.
+
+on:
+  workflow_dispatch:
+
+# Read-only on purpose. A preview that *cannot* write cannot commit a map nobody
+# has reviewed, whatever some later edit to the steps below might try to do.
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-graph-vdl
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # --out keeps the build away from the committed graph.json even here, where
+      # nothing would be pushed: a preview should not be able to leave a modified
+      # map behind for a later step to pick up.
+      - name: Build graph.json from the VdL workspace
+        env:
+          NOTION_API_KEY_VDL: ${{ secrets.NOTION_API_KEY_VDL }}
+        run: node scripts/build-graph.mjs --source=vdl --out="$RUNNER_TEMP/graph.vdl.json"
+
+      - name: Sanity-check the output
+        run: |
+          node -e '
+            const g = require(process.env.RUNNER_TEMP + "/graph.vdl.json");
+            const { circleCount, personCount, roleCount, vacantRoleCount, edgeCount } = g.meta;
+            console.log(`circles=${circleCount} roles=${roleCount} people=${personCount} edges=${edgeCount}`);
+
+            // Notion answering with a subset looks exactly like a small
+            // organisation. The new workspace has three circles, so fewer than
+            // three means the integration is not seeing all of them.
+            if (circleCount < 3) {
+              throw new Error(`Refusing the build: ${circleCount} circles, expected at least 3. Check the new integration has access to the Governance Register.`);
+            }
+            if (roleCount < 1) {
+              throw new Error("Refusing the build: no role nodes. Check the integration has access to each circle page Roles table.");
+            }
+
+            // Size alone proves nothing about the joins. Roles reach their circle
+            // through the Circle relation and people reach roles through Filled
+            // by; if either relation comes back empty the graph is still
+            // plausibly shaped and completely wrong.
+            const kinds = new Set(g.edges.map(e => e.type));
+            if (!kinds.has("holds") || !kinds.has("energizes")) {
+              throw new Error(`Refusing the build: edge kinds [${[...kinds]}]. Expected both holds and energizes - the Circle or Filled by relations are coming back empty.`);
+            }
+
+            const sum = [
+              "| | count |", "|---|---|",
+              `| circles | ${circleCount} |`,
+              `| roles | ${roleCount} (${vacantRoleCount} vacant) |`,
+              `| people | ${personCount} |`,
+              `| edges | ${edgeCount} |`,
+              `| edge kinds | ${[...kinds].sort().join(", ")} |`,
+            ].join("\n");
+            require("node:fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## VdL preview\n\n${sum}\n`);
+          '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: graph-vdl
+          path: ${{ runner.temp }}/graph.vdl.json
+          if-no-files-found: error

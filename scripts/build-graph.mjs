@@ -6,30 +6,71 @@
 // Same transformation, no server: queries the Circles and People
 // databases and writes the graph the map renders.
 //
+// TWO WORKSPACES, one script. The organisation is migrating from the
+// original OrgDev workspace to a new one ("VdL") laid out as a shared
+// Governance Register plus one Roles table per circle. Which one is read
+// is a matter of configuration, not code: see notion-sources.json.
+// Only the READING differs between them — once rows become nodes carrying
+// the same intermediate fields, edges, vacancy and meta are derived by the
+// same code for both. See issue #19.
+//
 // Run:  NOTION_API_KEY=... node scripts/build-graph.mjs
-// CI:   .github/workflows/refresh-graph.yml, on a schedule and on demand.
+//       NOTION_API_KEY_VDL=... node scripts/build-graph.mjs --source=vdl --out=/tmp/graph.json
+// CI:   .github/workflows/refresh-graph.yml       — scheduled, the default source, commits.
+//       .github/workflows/preview-graph-vdl.yml   — on demand, --source=vdl, artifact only.
 // ═══════════════════════════════════════════════════════════════
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const NOTION_API = "https://api.notion.com/v1";
-const NOTION_VERSION = "2022-06-28";
-const OUT = new URL("../graph.json", import.meta.url).pathname;
-
-// database_id form, required by /v1/databases/{id}/query
-const DB_IDS = {
-  circles: "2de36f74-3758-81bf-83c8-c9c69b114bc4",
-  people: "b981cd95-342b-4eb5-afa8-f38ac85c6c15",
-  roles: "2de36f74-3758-8138-b40c-d2bbdb243419",
-};
+const CONFIG = new URL("../notion-sources.json", import.meta.url).pathname;
+const DEFAULT_OUT = new URL("../graph.json", import.meta.url).pathname;
 
 // The elected-and-appointed core. These are drawn always, because a governance
 // meeting needs to see them — including, especially, the empty ones. Everything
 // else is a Defined Role and appears when its circle is selected.
 const CORE_ROLE_TYPES = ["Circle Lead", "Facilitator", "Secretary", "Circle Rep"];
 
-const KEY = process.env.NOTION_API_KEY;
+// ─────────────────────────────────────────────── which source, which output
+const argOf = (flag) => {
+  const hit = process.argv.slice(2).find((a) => a.startsWith(`${flag}=`));
+  return hit === undefined ? undefined : hit.slice(flag.length + 1);
+};
+
+const config = JSON.parse(readFileSync(CONFIG, "utf8"));
+const SOURCE_NAME = argOf("--source") || process.env.MAP_SOURCE || config.default;
+const source = (config.sources || {})[SOURCE_NAME];
+if (!source) {
+  console.error(
+    `Unknown source "${SOURCE_NAME}". notion-sources.json defines: ` +
+    `${Object.keys(config.sources || {}).join(", ")}.`,
+  );
+  process.exit(1);
+}
+
+// This file exists to be hand-edited — adding a circle is adding a line to it —
+// so a typo should say what is wrong rather than surface later as a TypeError on
+// a missing property, or as a graph quietly short of one circle's roles.
+for (const field of ["keyEnv", "apiVersion", "schema", "circles", "people"]) {
+  if (!source[field]) {
+    console.error(`Source "${SOURCE_NAME}" in notion-sources.json has no "${field}".`);
+    process.exit(1);
+  }
+}
+if (!Array.isArray(source.roles) || source.roles.length === 0 || source.roles.some((t) => !t?.id)) {
+  console.error(
+    `Source "${SOURCE_NAME}" in notion-sources.json needs a non-empty "roles" list, ` +
+    `each entry carrying an "id".`,
+  );
+  process.exit(1);
+}
+
+// A preview build must not be able to overwrite the committed map, whether it
+// runs in CI or on someone's laptop.
+const OUT = argOf("--out") || process.env.GRAPH_OUT || DEFAULT_OUT;
+
+const KEY = process.env[source.keyEnv];
 if (!KEY) {
-  console.error("NOTION_API_KEY is not set.");
+  console.error(`${source.keyEnv} is not set (needed for source "${SOURCE_NAME}").`);
   process.exit(1);
 }
 
@@ -43,7 +84,7 @@ async function queryDatabase(databaseId) {
       method: "POST",
       headers: {
         Authorization: `Bearer ${KEY}`,
-        "Notion-Version": NOTION_VERSION,
+        "Notion-Version": source.apiVersion,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
@@ -66,25 +107,24 @@ const extractRelationIds = (p) => (!p || p.type !== "relation" ? [] : p.relation
 const extractSelect = (p) => (!p || p.type !== "select" || !p.select ? null : p.select.name);
 const extractDate = (p) => (!p || p.type !== "date" || !p.date ? "" : p.date.start);
 
-async function buildGraphData() {
+// ─────────────────────────────────────────────── reader: the OrgDev workspace
+// The original layout: one Circles, one People and one Roles database, with the
+// circle recorded on the role and mirrored back onto the circle.
+async function readOrgdev() {
   const [circlePages, peoplePages, rolePages] = await Promise.all([
-    queryDatabase(DB_IDS.circles),
-    queryDatabase(DB_IDS.people),
-    queryDatabase(DB_IDS.roles),
+    queryDatabase(source.circles),
+    queryDatabase(source.people),
+    queryDatabase(source.roles[0].id),
   ]);
 
   const nodes = [];
-  const edges = [];
-  const circleIdMap = {};
 
   circlePages.forEach((page, i) => {
     const props = page.properties;
     const name = extractText(props["Name"]);
     if (name === "Circle [Name]") return;           // template row
-    const shortId = `circle-${i}`;
-    circleIdMap[page.id] = shortId;
     nodes.push({
-      id: shortId,
+      id: `circle-${i}`,
       notionId: page.id,
       name,
       purpose: extractText(props["Purpose"]),
@@ -97,35 +137,13 @@ async function buildGraphData() {
     });
   });
 
-  const notionToNode = {};
-  nodes.forEach((n) => { notionToNode[n.notionId] = n; });
-
-  // Depth is how far a circle sits below the anchor, walked all the way up
-  // rather than guessed from its parent's parent. The previous version looked
-  // one generation up and capped at 2, which is correct for a three-level
-  // holarchy and silently wrong for a fourth — and a holarchy that cannot
-  // count its own depth cannot be drawn as one.
-  const depthOf = (n, seen = new Set()) => {
-    if (!n || n.superCircleNotionIds.length === 0) return 0;
-    if (seen.has(n.notionId)) {
-      console.warn(`cycle in Super-circle at "${n.name}" — treating it as top level`);
-      return 0;                                     // a cycle is bad data, not a hang
-    }
-    seen.add(n.notionId);
-    return 1 + depthOf(notionToNode[n.superCircleNotionIds[0]], seen);
-  };
-  nodes.forEach((n) => { if (n.nodeType === "circle") n.level = depthOf(n); });
-
-  const roleIdMap = {};
   rolePages.forEach((page, i) => {
     const props = page.properties;
     const name = extractText(props["Name"]);
     if (!name) return;
     const roleType = extractSelect(props["Role Type"]) || "Defined Role";
-    const shortId = `role-${i}`;
-    roleIdMap[page.id] = shortId;
     nodes.push({
-      id: shortId,
+      id: `role-${i}`,
       notionId: page.id,
       // Role names carry their circle ("circleLead: Farm Ops"), which is noise
       // once the node sits beside that circle. Core roles show their type.
@@ -164,6 +182,168 @@ async function buildGraphData() {
       roleNotionIds: [...new Set([...canonical, ...legacy])],
     });
   });
+
+  return nodes;
+}
+
+// ─────────────────────────────────────────────── reader: the VdL workspace
+// The new layout: a Governance Register holding Circles and People, plus one
+// page per circle holding that circle's own Roles. Three differences matter.
+//
+// 1. Roles arrive from SEVERAL databases, one per circle, so the role index
+//    runs across all of them rather than per table.
+// 2. "Filled by" lives on the role, and is read from there. The People table's
+//    "Roles filled" sees only VdL Operations' roles, because the circle pages
+//    link one way — so reading from the person side would silently lose every
+//    assignment in CasaOps and FarmOps.
+// 3. Accountabilities is TEXT, not a relation: its non-empty lines are counted.
+const countLines = (s) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).length;
+
+async function readVdl() {
+  const [circlePages, peoplePages, roleTables] = await Promise.all([
+    queryDatabase(source.circles),
+    queryDatabase(source.people),
+    Promise.all(
+      (source.roles || []).map(async (t) => ({ circle: t.circle, pages: await queryDatabase(t.id) })),
+    ),
+  ]);
+
+  const nodes = [];
+  const circleIdByName = new Map();
+
+  circlePages.forEach((page, i) => {
+    const props = page.properties;
+    const name = extractText(props["Circle"]);
+    if (!name) return;
+    nodes.push({
+      id: `circle-${i}`,
+      notionId: page.id,
+      name,
+      purpose: extractText(props["Purpose"]),
+      status: "Active",
+      nodeType: "circle",
+      level: 0,                                     // assigned properly by assignLevels
+      superCircleNotionIds: extractRelationIds(props["Parent circle"]),
+    });
+    circleIdByName.set(name.trim().toLowerCase(), page.id);
+  });
+
+  // role -> the people energizing it, inverted below into per-person lists so
+  // the shared edge code sees the same shape it sees for the other workspace.
+  const rolesByPerson = new Map();
+  let roleIndex = 0;
+  let attributedByTable = 0;
+  let retired = 0;
+
+  for (const table of roleTables) {
+    for (const page of table.pages) {
+      const props = page.properties;
+      const name = extractText(props["Role"]);
+      if (!name) continue;
+
+      // Retired roles are left out entirely: they are history, not structure.
+      const reviewStatus = extractSelect(props["Review status"]) || "Active";
+      if (reviewStatus === "Retired") { retired++; continue; }
+
+      const roleType = extractSelect(props["Role type"]) || "Defined Role";
+
+      // The Roles table a row lives in already says which circle holds it, so an
+      // empty relation is recoverable rather than a lost edge. Counted, not
+      // hidden: a run that leans on this is telling you the data has a gap.
+      let circleNotionIds = extractRelationIds(props["Circle"]);
+      if (circleNotionIds.length === 0) {
+        const byTable = circleIdByName.get(String(table.circle || "").trim().toLowerCase());
+        if (byTable) { circleNotionIds = [byTable]; attributedByTable++; }
+      }
+
+      nodes.push({
+        id: `role-${roleIndex++}`,
+        notionId: page.id,
+        name: CORE_ROLE_TYPES.includes(roleType) ? roleType : name,
+        fullName: name,
+        purpose: extractText(props["Purpose"]),
+        nodeType: "role",
+        roleType,
+        core: CORE_ROLE_TYPES.includes(roleType),
+        domainCount: 0,                             // no Domains table in this workspace yet
+        accountabilityCount: countLines(extractText(props["Accountabilities"])),
+        circleNotionIds,
+        status: "Active",
+        // "Inherited — to review" is drawn as unratified, which is exactly what a
+        // blank ratification date already means, so the renderer needs no change.
+        // Active roles should take their date from the role's latest Decision —
+        // but no Decisions database is listed in notion-sources.json, so there is
+        // nothing to read it from yet. Blank until there is. See issue #19.
+        ratifiedOn: "",
+        reviewDate: extractDate(props["Review date"]),
+      });
+
+      for (const personId of extractRelationIds(props["Filled by"])) {
+        if (!rolesByPerson.has(personId)) rolesByPerson.set(personId, []);
+        rolesByPerson.get(personId).push(page.id);
+      }
+    }
+  }
+
+  peoplePages.forEach((page, i) => {
+    const name = extractText(page.properties["Name"]);
+    nodes.push({
+      id: `person-${i}`,
+      notionId: page.id,
+      name,
+      fullName: name,
+      status: "Active",
+      nodeType: "person",
+      // Circle membership is not recorded on this workspace's Register, so the
+      // "member, no role recorded" edge has no source here and none is emitted.
+      circleMembershipNotionIds: [],
+      roleNotionIds: [...new Set(rolesByPerson.get(page.id) || [])],
+    });
+  });
+
+  if (retired) console.error(`left out ${retired} retired role(s)`);
+  if (attributedByTable) {
+    console.error(
+      `${attributedByTable} role(s) had an empty Circle relation and were attributed to ` +
+      `their Roles table's circle — worth fixing in Notion.`,
+    );
+  }
+
+  return nodes;
+}
+
+// ─────────────────────────────────────────────── shared: levels
+// Depth is how far a circle sits below the anchor, walked all the way up
+// rather than guessed from its parent's parent. The previous version looked
+// one generation up and capped at 2, which is correct for a three-level
+// holarchy and silently wrong for a fourth — and a holarchy that cannot
+// count its own depth cannot be drawn as one.
+function assignLevels(nodes) {
+  const notionToNode = {};
+  nodes.filter((n) => n.nodeType === "circle").forEach((n) => { notionToNode[n.notionId] = n; });
+
+  const depthOf = (n, seen = new Set()) => {
+    if (!n || n.superCircleNotionIds.length === 0) return 0;
+    if (seen.has(n.notionId)) {
+      console.warn(`cycle in Super-circle at "${n.name}" — treating it as top level`);
+      return 0;                                     // a cycle is bad data, not a hang
+    }
+    seen.add(n.notionId);
+    return 1 + depthOf(notionToNode[n.superCircleNotionIds[0]], seen);
+  };
+  nodes.forEach((n) => { if (n.nodeType === "circle") n.level = depthOf(n); });
+}
+
+// ─────────────────────────────────────────────── shared: edges, vacancy, meta
+// Everything below reads only the intermediate fields both readers produce, so
+// the two workspaces share it. Changing it changes both maps.
+function assemble(nodes) {
+  const edges = [];
+
+  const circleIdMap = {};
+  nodes.filter((n) => n.nodeType === "circle").forEach((n) => { circleIdMap[n.notionId] = n.id; });
+  const roleIdMap = {};
+  nodes.filter((n) => n.nodeType === "role").forEach((n) => { roleIdMap[n.notionId] = n.id; });
 
   // sub-circle edges
   nodes.filter((n) => n.nodeType === "circle").forEach((n) => {
@@ -256,9 +436,25 @@ async function buildGraphData() {
   };
 }
 
+const READERS = { orgdev: readOrgdev, vdl: readVdl };
+
+async function buildGraphData() {
+  const read = READERS[source.schema];
+  if (!read) {
+    throw new Error(
+      `Source "${SOURCE_NAME}" asks for schema "${source.schema}", which has no reader. ` +
+      `Known schemas: ${Object.keys(READERS).join(", ")}.`,
+    );
+  }
+  const nodes = await read();
+  assignLevels(nodes);
+  return assemble(nodes);
+}
+
 const graph = await buildGraphData();
 writeFileSync(OUT, JSON.stringify(graph, null, 2) + "\n");
 console.error(
-  `graph.json: ${graph.meta.circleCount} circles, ${graph.meta.roleCount} roles ` +
-  `(${graph.meta.vacantRoleCount} vacant), ${graph.meta.personCount} people, ${graph.meta.edgeCount} edges`,
+  `graph.json [${SOURCE_NAME}]: ${graph.meta.circleCount} circles, ${graph.meta.roleCount} roles ` +
+  `(${graph.meta.vacantRoleCount} vacant), ${graph.meta.personCount} people, ${graph.meta.edgeCount} edges ` +
+  `-> ${OUT}`,
 );

@@ -14,25 +14,43 @@
 //
 // Run:  NOTION_API_KEY=... node scripts/build-validation-sheets.mjs
 // ═══════════════════════════════════════════════════════════════
-import { readdirSync, unlinkSync, writeFileSync, mkdirSync } from "node:fs";
+import { readdirSync, readFileSync, unlinkSync, writeFileSync, mkdirSync } from "node:fs";
 
 const NOTION_API = "https://api.notion.com/v1";
-const NOTION_VERSION = "2022-06-28";
 const OUT_DIR = new URL("../docs/generated/validation/", import.meta.url).pathname;
 
+// The database ids live in notion-sources.json, shared with build-graph.mjs, so
+// a table that moves is changed in one place.
+//
+// This script reads the ORIGINAL OrgDev workspace, and only that one. Every flag
+// in the "To check" section below is computed from fields the new VdL workspace
+// has no equivalent for — the hand-set "Status (Legacy)", the "Role Status"
+// formula, the four circle-side seat relations, "Circle Members" — and the
+// comparison the sheet exists to make needs the circle side to point back at its
+// roles, which the new circle pages do not do. Moving it across is a governance
+// question about what a validation sheet should check, not a rename. See #19.
+const SOURCE_NAME = "orgdev";
+const CONFIG = new URL("../notion-sources.json", import.meta.url).pathname;
+const source = (JSON.parse(readFileSync(CONFIG, "utf8")).sources || {})[SOURCE_NAME];
+if (!source || source.schema !== "orgdev") {
+  console.error(`notion-sources.json has no "${SOURCE_NAME}" source using the orgdev schema.`);
+  process.exit(1);
+}
+
+const NOTION_VERSION = source.apiVersion;
 const DB_IDS = {
-  circles: "2de36f74-3758-81bf-83c8-c9c69b114bc4",
-  people: "b981cd95-342b-4eb5-afa8-f38ac85c6c15",
-  roles: "2de36f74-3758-8138-b40c-d2bbdb243419",
+  circles: source.circles,
+  people: source.people,
+  roles: source.roles[0].id,
 };
 
 // Holacracy's elected + appointed core. A circle that lacks one of these
 // has a governance gap, whether the seat is empty or was never created.
 const CORE_SEATS = ["Circle Lead", "Facilitator", "Secretary", "Circle Rep"];
 
-const KEY = process.env.NOTION_API_KEY;
+const KEY = process.env[source.keyEnv];
 if (!KEY) {
-  console.error("NOTION_API_KEY is not set.");
+  console.error(`${source.keyEnv} is not set.`);
   process.exit(1);
 }
 

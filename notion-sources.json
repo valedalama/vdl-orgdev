@@ -1,0 +1,43 @@
+{
+  "$comment": [
+    "Where the map's data comes from. Two workspaces live here at once because the",
+    "organisation is mid-migration: 'orgdev' is the frozen original, 'vdl' is the new",
+    "Governance Register plus one Roles table per circle. See issue #19.",
+    "",
+    "ADDING A CIRCLE to the new workspace is one entry in vdl.roles — not a code change.",
+    "",
+    "These are Notion database ids, not secrets; the key itself lives in the repo secret",
+    "named by keyEnv. 'schema' selects which reader in scripts/build-graph.mjs parses the",
+    "rows, because the two workspaces name their fields differently.",
+    "",
+    "'default' is what the scheduled run builds. Changing it switches the live map, so it",
+    "moves only when the Planner says so on issue #19."
+  ],
+  "default": "orgdev",
+  "sources": {
+    "orgdev": {
+      "label": "OrgDev (original, frozen)",
+      "keyEnv": "NOTION_API_KEY",
+      "apiVersion": "2022-06-28",
+      "schema": "orgdev",
+      "circles": "2de36f74-3758-81bf-83c8-c9c69b114bc4",
+      "people": "b981cd95-342b-4eb5-afa8-f38ac85c6c15",
+      "roles": [
+        { "circle": "*", "id": "2de36f74-3758-8138-b40c-d2bbdb243419" }
+      ]
+    },
+    "vdl": {
+      "label": "VdL (Governance Register + per-circle Roles)",
+      "keyEnv": "NOTION_API_KEY_VDL",
+      "apiVersion": "2022-06-28",
+      "schema": "vdl",
+      "circles": "42b153de-5617-815b-9ca8-e18332508ed4",
+      "people": "42d153de-5617-81e9-991b-cc10fa148378",
+      "roles": [
+        { "circle": "VdL Operations", "id": "42b153de-5617-812a-a777-d7c1caed6388" },
+        { "circle": "CasaOps", "id": "046153de-5617-83fe-8b2e-810078a7226a" },
+        { "circle": "FarmOps", "id": "b49153de-5617-8357-9d8e-815d7fed97b8" }
+      ]
+    }
+  }
+}
