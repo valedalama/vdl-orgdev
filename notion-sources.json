@@ -5,7 +5,7 @@
     "Governance Register plus one Roles table per circle. See issue #19.",
     "",
     "ADDING A CIRCLE to the new workspace is one entry in vdl.roles — not a code change —",
-    "plus one in each further list it has a table for (vdl.decisionLogs, vdl.domains, ...). Those lists",
+    "plus one in each further list it has a table for (vdl.decisionLogs, vdl.domains, vdl.accountabilities). Those lists",
     "join to roles by page id, so their 'circle' is a label for the run summary.",
     "",
     "These are Notion database ids, not secrets; the key itself lives in the repo secret",
@@ -49,6 +49,11 @@
         { "circle": "VdL Operations", "id": "433153de-5617-8132-b23f-e30875f5c360" },
         { "circle": "CasaOps", "id": "433153de-5617-81c7-b39f-ca420813134e" },
         { "circle": "FarmOps", "id": "433153de-5617-81dd-9c7c-ee545ca1e62e" }
+      ],
+      "accountabilities": [
+        { "circle": "VdL Operations", "id": "433153de-5617-817d-8b87-d9c0c49b456d" },
+        { "circle": "CasaOps", "id": "433153de-5617-8184-bc83-edd9cfef7876" },
+        { "circle": "FarmOps", "id": "433153de-5617-81b3-9a51-f95e8d69692c" }
       ]
     }
   }

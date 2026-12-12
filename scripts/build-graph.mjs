@@ -65,7 +65,7 @@ if (!Array.isArray(source.roles) || source.roles.length === 0 || source.roles.so
 }
 // Further tables, one list per kind, each optional: a source without one simply
 // has no input for the field it feeds, and the reader says so when it runs.
-const OPTIONAL_LISTS = ["decisionLogs", "domains"];
+const OPTIONAL_LISTS = ["decisionLogs", "domains", "accountabilities"];
 for (const kind of OPTIONAL_LISTS) {
   const list = source[kind];
   if (list !== undefined && (!Array.isArray(list) || list.some((t) => !t?.id))) {
@@ -209,7 +209,11 @@ async function readOrgdev() {
 //    "Roles filled" sees only VdL Operations' roles, because the circle pages
 //    link one way — so reading from the person side would silently lose every
 //    assignment in CasaOps and FarmOps.
-// 3. Accountabilities is TEXT, not a relation: its non-empty lines are counted.
+// 3. Accountabilities live in each circle's Accountabilities table, counted
+//    like Domains (5, below). The role also has an Accountabilities TEXT field,
+//    and its non-empty lines are counted only when the tables give the role
+//    none. Never the two added: anything typed into the text after the import
+//    would then be counted twice (Planner, #19, 2026-12-12).
 // 4. Ratification is not a field on the role. It is the latest Governance Change
 //    in the circle's Decision Log whose Role links to the role. See
 //    latestGovernanceChange below.
@@ -229,6 +233,7 @@ const countLines = (s) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).
 // row is enough to tell. An empty table can't be checked, and the tally says so.
 const sourcesRead = [];
 const warnings = [];
+const notes = [];         // counts worth seeing that are not faults
 
 function readTable(label, pages, expected) {
   const tally = { label, rows: pages.length, used: 0, skipped: {} };
@@ -246,6 +251,7 @@ function readTable(label, pages, expected) {
 const skip = (tally, reason) => { tally.skipped[reason] = (tally.skipped[reason] || 0) + 1; };
 
 function reportSources() {
+  for (const n of notes) console.error(n);
   for (const w of warnings) console.error(`warning: ${w}`);
   const describe = (t) => Object.entries(t.skipped).map(([why, n]) => `${n} ${why}`).join(", ") || "—";
   for (const t of sourcesRead) {
@@ -258,6 +264,7 @@ function reportSources() {
     ...sourcesRead.map((t) => `| ${t.label} | ${t.rows} | ${t.used} | ${describe(t)} |`),
     "",
     ...(warnings.length ? ["**Warnings**", "", ...warnings.map((w) => `- ${w}`), ""] : []),
+    ...(notes.length ? ["**Notes**", "", ...notes.map((n) => `- ${n}`), ""] : []),
   ];
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
 }
@@ -274,7 +281,7 @@ function reportSources() {
 const GOVERNANCE_CHANGE = "Governance Change";
 
 // ── rows that hang off a role ────────────────────────────────────────────────
-// Domains (and, next, Accountabilities) live in their own tables, one per
+// Domains and Accountabilities live in their own tables, one per
 // circle, each row linking to a role through Role. This counts, per role page
 // id, the rows that link to it, leaving out Retired ones: those are history.
 // "Inherited — to review" rows count, because the thing exists, only its
@@ -318,13 +325,15 @@ function latestGovernanceChange(logTables) {
 async function readVdl() {
   const readList = (list) =>
     Promise.all((list || []).map(async (t) => ({ circle: t.circle, pages: await queryDatabase(t.id) })));
-  const [circlePages, peoplePages, roleTables, decisionLogTables, domainTables] = await Promise.all([
-    queryDatabase(source.circles),
-    queryDatabase(source.people),
-    readList(source.roles),
-    readList(source.decisionLogs),
-    readList(source.domains),
-  ]);
+  const [circlePages, peoplePages, roleTables, decisionLogTables, domainTables, accountabilityTables] =
+    await Promise.all([
+      queryDatabase(source.circles),
+      queryDatabase(source.people),
+      readList(source.roles),
+      readList(source.decisionLogs),
+      readList(source.domains),
+      readList(source.accountabilities),
+    ]);
 
   if (!source.decisionLogs) {
     warnings.push(`No "decisionLogs" in notion-sources.json: every role reads as unratified.`);
@@ -334,6 +343,10 @@ async function readVdl() {
     warnings.push(`No "domains" in notion-sources.json: every role reads 0 domains.`);
   }
   const domainsByRole = countLinkedRows(domainTables, "Domains");
+  if (!source.accountabilities) {
+    warnings.push(`No "accountabilities" in notion-sources.json: roles are counted from their text field only.`);
+  }
+  const accountabilitiesByRole = countLinkedRows(accountabilityTables, "Accountabilities");
 
   const nodes = [];
   const circleIdByName = new Map();
@@ -364,6 +377,7 @@ async function readVdl() {
   let attributedByTable = 0;
   let retired = 0;
   let decidedButInherited = 0;
+  let accountabilityFallbacks = 0;
 
   for (const table of roleTables) {
     const tally = readTable(`${table.circle} Roles`, table.pages,
@@ -383,6 +397,13 @@ async function readVdl() {
       // status says, and a blank ratifiedOn is how the renderer already draws it.
       const decided = ratifiedByRole.get(page.id) || "";
       if (decided && reviewStatus !== "Active") decidedButInherited++;
+
+      // The table wins; the text is the fallback, never an addition.
+      let accountabilityCount = accountabilitiesByRole.get(page.id) || 0;
+      if (accountabilityCount === 0) {
+        accountabilityCount = countLines(extractText(props["Accountabilities"]));
+        if (accountabilityCount > 0) accountabilityFallbacks++;
+      }
 
       const roleType = extractSelect(props["Role type"]) || "Defined Role";
 
@@ -405,7 +426,7 @@ async function readVdl() {
         roleType,
         core: CORE_ROLE_TYPES.includes(roleType),
         domainCount: domainsByRole.get(page.id) || 0,
-        accountabilityCount: countLines(extractText(props["Accountabilities"])),
+        accountabilityCount,
         circleNotionIds,
         status: "Active",
         ratifiedOn: reviewStatus === "Active" ? decided : "",
@@ -445,9 +466,15 @@ async function readVdl() {
     );
   }
   if (decidedButInherited) {
-    console.error(
+    notes.push(
       `${decidedButInherited} role(s) named by a Governance Change are still "Inherited — to review", ` +
       `so they are drawn unratified until their review status changes.`,
+    );
+  }
+  if (accountabilityFallbacks) {
+    notes.push(
+      `${accountabilityFallbacks} role(s) have no rows in an Accountabilities table and were counted ` +
+      `from their Accountabilities text instead.`,
     );
   }
   reportSources();

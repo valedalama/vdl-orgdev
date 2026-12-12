@@ -183,6 +183,21 @@ const newDomainsOps = [
 const newDomainsCasa = [domain("Compost bays", "Active", "vr4")];
 const newDomainsFarm = [];
 
+// Accountabilities. vr1 has two counting rows and a Retired one, AND three text
+// lines: the table must win (2), never the sum (5). vr4 has no rows, so its two
+// text lines are the fallback. vr3 has neither: 0. FarmOps' row has no Role.
+const accountability = (name, status, ...roles) => ({
+  id: `acc-${name}`,
+  properties: { Name: title(name), Description: rtxt(""), Role: rel(...roles), "Review status": sel(status) },
+});
+const newAccountabilitiesOps = [
+  accountability("Set priorities", "Active", "vr1"),
+  accountability("Assign roles", "Inherited — to review", "vr1"),
+  accountability("Book the van", "Retired", "vr1"),
+];
+const newAccountabilitiesCasa = [];
+const newAccountabilitiesFarm = [accountability("Keep the farm", "Active")];
+
 const newLogFarm = [
   { id: "d-farm", properties: { Type: sel("Governance Change"), Date: dt("2027-01-01"),
       Role: rel("vr4"), Name: title("x") } },
@@ -263,6 +278,9 @@ const newTables = {
   [NEW.domains[0].id]: newDomainsOps,
   [NEW.domains[1].id]: newDomainsCasa,
   [NEW.domains[2].id]: newDomainsFarm,
+  [NEW.accountabilities[0].id]: newAccountabilitiesOps,
+  [NEW.accountabilities[1].id]: newAccountabilitiesCasa,
+  [NEW.accountabilities[2].id]: newAccountabilitiesFarm,
 };
 globalThis.fetch = makeFetch(newTables, NEW.roles[0].id);
 process.env.NOTION_API_KEY_VDL = "fake-vdl-key";
@@ -293,9 +311,13 @@ check("energizes came from the ROLE side (2 edges, incl. CasaOps)",
   String(g.edges.filter((e) => e.type === "energizes").length));
 check("no member edges: this workspace records no circle membership",
   g.edges.filter((e) => e.type === "member").length === 0);
-check("Accountabilities text -> 3 non-empty lines", byName("circleLead: Ops")?.accountabilityCount === 3,
-  String(byName("circleLead: Ops")?.accountabilityCount));
-check("empty Accountabilities -> 0", byName("Housekeeping")?.accountabilityCount === 0);
+check("accountabilityCount: the table wins over the text, never the sum; Retired left out",
+  byName("circleLead: Ops")?.accountabilityCount === 2, String(byName("circleLead: Ops")?.accountabilityCount));
+check("accountabilityCount: no table rows falls back to the text's non-empty lines",
+  byName("Compost")?.accountabilityCount === 2, String(byName("Compost")?.accountabilityCount));
+check("accountabilityCount: neither reads 0", byName("Housekeeping")?.accountabilityCount === 0);
+check("the text fallback is counted and reported",
+  stderr.some((l) => /^1 role\(s\) have no rows in an Accountabilities table/.test(l)));
 check("domainCount: Active and Inherited count, Retired and circle-level don't",
   byName("circleLead: Ops")?.domainCount === 2, String(byName("circleLead: Ops")?.domainCount));
 check("domainCount: joined by page id across circles", byName("Compost")?.domainCount === 1,
@@ -332,7 +354,8 @@ check("the run summary has a Sources read table with every table in it",
   buildSummary.includes("## Sources read [vdl]") &&
   ["Circles (Register)", "People (Register)", "VdL Operations Roles", "CasaOps Roles", "FarmOps Roles",
    "VdL Operations Decision Log", "CasaOps Decision Log", "FarmOps Decision Log",
-   "VdL Operations Domains", "CasaOps Domains", "FarmOps Domains"]
+   "VdL Operations Domains", "CasaOps Domains", "FarmOps Domains",
+   "VdL Operations Accountabilities", "CasaOps Accountabilities", "FarmOps Accountabilities"]
     .every((t) => buildSummary.includes(`| ${t} |`)),
   JSON.stringify(buildSummary.slice(0, 200)));
 check("the totals say what was skipped and why",
@@ -340,10 +363,16 @@ check("the totals say what was skipped and why",
   buildSummary.includes("| FarmOps Decision Log | 1 | 0 | 1 no Date decided |") &&
   buildSummary.includes("| VdL Operations Roles | 2 | 1 | 1 Retired |") &&
   buildSummary.includes("| VdL Operations Domains | 4 | 2 | 1 Retired, 1 circle-level (no Role) |") &&
-  buildSummary.includes("| FarmOps Domains | 0 | 0 | — |"),
+  buildSummary.includes("| FarmOps Domains | 0 | 0 | — |") &&
+  buildSummary.includes("| VdL Operations Accountabilities | 3 | 2 | 1 Retired |") &&
+  buildSummary.includes("| FarmOps Accountabilities | 1 | 0 | 1 circle-level (no Role) |"),
   buildSummary.split("\n").filter((l) => l.startsWith("| ")).join(" / "));
 check("the warning is in the run summary too", buildSummary.includes("**Warnings**") &&
   buildSummary.includes('FarmOps Decision Log has no property "Date decided"'));
+check("the notes are in the run summary: the text fallback and the decided-but-Inherited role",
+  buildSummary.includes("**Notes**") &&
+  buildSummary.includes("- 1 role(s) have no rows in an Accountabilities table") &&
+  buildSummary.includes('- 1 role(s) named by a Governance Change are still "Inherited'));
 
 // the fallback: Housekeeping had an EMPTY Circle relation
 const casaCircle = g.nodes.find((n) => n.name === "CasaOps");
