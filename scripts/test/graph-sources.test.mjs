@@ -36,6 +36,12 @@ const EXPECTED = `${REPO}/scripts/test/expected/orgdev-graph.json`;
 const SB = mkdtempSync(join(tmpdir(), "graph-sources-"));
 process.on("exit", () => rmSync(SB, { recursive: true, force: true }));
 
+// The builder adds a "Sources read" table to the run summary when GitHub Actions
+// provides one. CI provides one to this test too, so it is pointed at a sandbox
+// file here: otherwise fixture totals would land in the real run summary.
+const BUILD_SUMMARY = `${SB}/build-summary.md`;
+process.env.GITHUB_STEP_SUMMARY = BUILD_SUMMARY;
+
 let fail = 0;
 const check = (name, cond, detail) => {
   if (!cond) fail++;
@@ -139,6 +145,32 @@ const newRolesFarm = [
       Accountabilities: rtxt("a\nb"), "Review status": sel("Active") } },                      // vacant
 ];
 
+// Decision Logs. vr1 (Active) has two Governance Changes, the later one carrying a
+// time, and an even later Election that must not count. vr3 is Inherited: a
+// Governance Change names it, and it must stay unratified. vr4 (FarmOps) is
+// ratified from CasaOps' log, because rows join by page id, not by circle.
+// FarmOps' log calls its date "Date" — a wrong name must warn, and its row
+// must not count, rather than quietly reading as blank.
+const decision = (type, date, ...roles) => ({
+  id: `d-${type}-${date}-${roles.join("")}`,
+  properties: { Type: sel(type), "Date decided": dt(date), Role: rel(...roles), Name: title("x") },
+});
+const newLogOps = [
+  decision("Governance Change", "2026-03-01", "vr1"),
+  decision("Governance Change", "2026-05-10T09:30:00.000+01:00", "vr1"),
+  decision("Election", "2026-09-01", "vr1"),
+  decision("Governance Change", "2026-02-02"),                                   // a policy: no Role
+];
+const newLogCasa = [
+  decision("Governance Change", "2026-04-04", "vr3"),
+  decision("Governance Change", "2026-06-06", "vr4"),
+  decision("Interpretation", "2026-07-07", "vr4"),
+];
+const newLogFarm = [
+  { id: "d-farm", properties: { Type: sel("Governance Change"), Date: dt("2027-01-01"),
+      Role: rel("vr4"), Name: title("x") } },
+];
+
 // ── the fetch stub ──────────────────────────────────────────────────────────
 // Keyed by database id. The roles table is served in TWO pages so the cursor
 // loop is exercised by both readers rather than skipped.
@@ -199,6 +231,7 @@ check("merged person relations produced both energizes edges",
 check("member edge appears only where no role carries it",
   og.edges.filter((e) => e.type === "member").length === 1 &&
   og.edges.find((e) => e.type === "member").source === "person-1");
+check("the orgdev reader writes nothing to the run summary", !existsSync(BUILD_SUMMARY));
 
 // ════════════════════════════════════════════════ B. the new reader
 const newTables = {
@@ -207,12 +240,21 @@ const newTables = {
   [NEW.roles[0].id]: newRolesOps,
   [NEW.roles[1].id]: newRolesCasa,
   [NEW.roles[2].id]: newRolesFarm,
+  [NEW.decisionLogs[0].id]: newLogOps,
+  [NEW.decisionLogs[1].id]: newLogCasa,
+  [NEW.decisionLogs[2].id]: newLogFarm,
 };
 globalThis.fetch = makeFetch(newTables, NEW.roles[0].id);
 process.env.NOTION_API_KEY_VDL = "fake-vdl-key";
 process.env.MAP_SOURCE = "vdl";
 process.env.GRAPH_OUT = `${SB}/new-vdl.json`;
+
+// the builder's stderr, kept so its warnings can be checked
+const stderr = [];
+const consoleError = console.error;
+console.error = (...a) => { stderr.push(a.join(" ")); consoleError(...a); };
 await import(`file://${REPO}/scripts/build-graph.mjs?case=vdl`);
+console.error = consoleError;
 
 const g = JSON.parse(readFileSync(`${SB}/new-vdl.json`, "utf8"));
 const byName = (n) => g.nodes.find((x) => x.fullName === n || x.name === n);
@@ -241,11 +283,41 @@ check("core role renamed to its type, fullName kept",
 check("missing Role type defaults to Defined Role, not core",
   byName("Housekeeping")?.roleType === "Defined Role" && byName("Housekeeping")?.core === false);
 check("Review date mapped", byName("circleLead: Ops")?.reviewDate === "2027-01-01");
-check("ratifiedOn blank for every role (no Decisions source yet)",
-  g.nodes.filter((n) => n.nodeType === "role").every((n) => n.ratifiedOn === ""));
+check("ratifiedOn: the latest Governance Change, as YYYY-MM-DD; a later Election doesn't count",
+  byName("circleLead: Ops")?.ratifiedOn === "2026-05-10", String(byName("circleLead: Ops")?.ratifiedOn));
+check("ratifiedOn: an Inherited role stays blank even when a Governance Change names it",
+  byName("Housekeeping")?.ratifiedOn === "", String(byName("Housekeeping")?.ratifiedOn));
+check("ratifiedOn: joined by page id across circles; an Interpretation and a wrongly named date don't count",
+  byName("Compost")?.ratifiedOn === "2026-06-06", String(byName("Compost")?.ratifiedOn));
 check("a role nobody fills is vacant", byName("Compost")?.vacant === true && g.meta.vacantRoleCount === 1);
-check("unratifiedRoleCount counts filled-but-unratified only", g.meta.unratifiedRoleCount === 2,
+check("unratifiedRoleCount counts filled-but-unratified only", g.meta.unratifiedRoleCount === 1,
   String(g.meta.unratifiedRoleCount));
+
+// a property under the wrong name warns instead of reading as blank
+check("a Decision Log missing \"Date decided\" is named in a warning",
+  stderr.some((l) => l.includes('FarmOps Decision Log has no property "Date decided"')),
+  stderr.filter((l) => l.startsWith("warning")).join(" | ") || "no warnings");
+check("no false warnings: only that one table is missing anything",
+  stderr.filter((l) => l.startsWith("warning")).length === 1,
+  stderr.filter((l) => l.startsWith("warning")).join(" | "));
+check("the Inherited role named by a decision is reported",
+  stderr.some((l) => /^1 role\(s\) named by a Governance Change are still "Inherited/.test(l)));
+
+// totals per table, in the run summary
+const buildSummary = existsSync(BUILD_SUMMARY) ? readFileSync(BUILD_SUMMARY, "utf8") : "";
+check("the run summary has a Sources read table with every table in it",
+  buildSummary.includes("## Sources read [vdl]") &&
+  ["Circles (Register)", "People (Register)", "VdL Operations Roles", "CasaOps Roles", "FarmOps Roles",
+   "VdL Operations Decision Log", "CasaOps Decision Log", "FarmOps Decision Log"]
+    .every((t) => buildSummary.includes(`| ${t} |`)),
+  JSON.stringify(buildSummary.slice(0, 200)));
+check("the totals say what was skipped and why",
+  buildSummary.includes("| VdL Operations Decision Log | 4 | 2 | 1 not a Governance Change, 1 no Role |") &&
+  buildSummary.includes("| FarmOps Decision Log | 1 | 0 | 1 no Date decided |") &&
+  buildSummary.includes("| VdL Operations Roles | 2 | 1 | 1 Retired |"),
+  buildSummary.split("\n").filter((l) => l.startsWith("| ")).join(" / "));
+check("the warning is in the run summary too", buildSummary.includes("**Warnings**") &&
+  buildSummary.includes('FarmOps Decision Log has no property "Date decided"'));
 
 // the fallback: Housekeeping had an EMPTY Circle relation
 const casaCircle = g.nodes.find((n) => n.name === "CasaOps");

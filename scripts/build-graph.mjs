@@ -19,7 +19,7 @@
 // CI:   .github/workflows/refresh-graph.yml       — scheduled, the default source, commits.
 //       .github/workflows/preview-graph-vdl.yml   — on demand, --source=vdl, artifact only.
 // ═══════════════════════════════════════════════════════════════
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
 const NOTION_API = "https://api.notion.com/v1";
 const CONFIG = new URL("../notion-sources.json", import.meta.url).pathname;
@@ -62,6 +62,19 @@ if (!Array.isArray(source.roles) || source.roles.length === 0 || source.roles.so
     `each entry carrying an "id".`,
   );
   process.exit(1);
+}
+// Further tables, one list per kind, each optional: a source without one simply
+// has no input for the field it feeds, and the reader says so when it runs.
+const OPTIONAL_LISTS = ["decisionLogs"];
+for (const kind of OPTIONAL_LISTS) {
+  const list = source[kind];
+  if (list !== undefined && (!Array.isArray(list) || list.some((t) => !t?.id))) {
+    console.error(
+      `Source "${SOURCE_NAME}" in notion-sources.json has a "${kind}" that is not a list ` +
+      `of entries each carrying an "id".`,
+    );
+    process.exit(1);
+  }
 }
 
 // A preview build must not be able to overwrite the committed map, whether it
@@ -197,24 +210,110 @@ async function readOrgdev() {
 //    link one way — so reading from the person side would silently lose every
 //    assignment in CasaOps and FarmOps.
 // 3. Accountabilities is TEXT, not a relation: its non-empty lines are counted.
+// 4. Ratification is not a field on the role. It is the latest Governance Change
+//    in the circle's Decision Log whose Role links to the role. See
+//    latestGovernanceChange below.
 const countLines = (s) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).length;
 
+// ── what was read, and what was missing ──────────────────────────────────────
+// A property read under the wrong name comes back empty, and an empty property
+// reads as 0 or blank — which is exactly what a role with nothing recorded looks
+// like. So every table is checked for the properties the reader expects, and
+// every table's rows are tallied, and both are reported: on stderr always, and in
+// the run summary when GitHub Actions provides one.
+//
+// Notion returns every property in a table's schema on every row, so the first
+// row is enough to tell. An empty table can't be checked, and the tally says so.
+const sourcesRead = [];
+const warnings = [];
+
+function readTable(label, pages, expected) {
+  const tally = { label, rows: pages.length, used: 0, skipped: {} };
+  if (pages.length > 0) {
+    const have = pages[0].properties || {};
+    for (const name of expected) {
+      if (!(name in have)) {
+        warnings.push(`${label} has no property "${name}": everything read from it comes back empty.`);
+      }
+    }
+  }
+  sourcesRead.push(tally);
+  return tally;
+}
+const skip = (tally, reason) => { tally.skipped[reason] = (tally.skipped[reason] || 0) + 1; };
+
+function reportSources() {
+  for (const w of warnings) console.error(`warning: ${w}`);
+  const describe = (t) => Object.entries(t.skipped).map(([why, n]) => `${n} ${why}`).join(", ") || "—";
+  for (const t of sourcesRead) {
+    console.error(`  ${t.label}: ${t.rows} row(s), ${t.used} used; skipped: ${describe(t)}`);
+  }
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  const lines = [
+    `## Sources read [${SOURCE_NAME}]`, "",
+    "| table | rows | used | skipped |", "|---|---|---|---|",
+    ...sourcesRead.map((t) => `| ${t.label} | ${t.rows} | ${t.used} | ${describe(t)} |`),
+    "",
+    ...(warnings.length ? ["**Warnings**", "", ...warnings.map((w) => `- ${w}`), ""] : []),
+  ];
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+}
+
+// ── ratification ─────────────────────────────────────────────────────────────
+// A role is ratified by the latest Governance Change that names it. Other kinds
+// of decision don't count: an Election decides who fills a role, not what the
+// role is (Planner, #19, 2026-12-12). Rows are joined to roles by the Role
+// relation's page id, across every circle's log, so the circle a log belongs to
+// is a label only.
+//
+// Dates are kept to YYYY-MM-DD, as the other workspace stores them, so a row
+// carrying a time can't outrank a later date by string comparison.
+const GOVERNANCE_CHANGE = "Governance Change";
+
+function latestGovernanceChange(logTables) {
+  const latest = new Map();
+  for (const t of logTables) {
+    const tally = readTable(`${t.circle} Decision Log`, t.pages, ["Role", "Date decided", "Type"]);
+    for (const page of t.pages) {
+      const p = page.properties;
+      if (extractSelect(p["Type"]) !== GOVERNANCE_CHANGE) { skip(tally, "not a Governance Change"); continue; }
+      const date = extractDate(p["Date decided"]).slice(0, 10);
+      if (!date) { skip(tally, "no Date decided"); continue; }
+      const roleIds = extractRelationIds(p["Role"]);
+      if (roleIds.length === 0) { skip(tally, "no Role"); continue; }
+      tally.used++;
+      for (const id of roleIds) {
+        if (!latest.has(id) || date > latest.get(id)) latest.set(id, date);
+      }
+    }
+  }
+  return latest;
+}
+
 async function readVdl() {
-  const [circlePages, peoplePages, roleTables] = await Promise.all([
+  const readList = (list) =>
+    Promise.all((list || []).map(async (t) => ({ circle: t.circle, pages: await queryDatabase(t.id) })));
+  const [circlePages, peoplePages, roleTables, decisionLogTables] = await Promise.all([
     queryDatabase(source.circles),
     queryDatabase(source.people),
-    Promise.all(
-      (source.roles || []).map(async (t) => ({ circle: t.circle, pages: await queryDatabase(t.id) })),
-    ),
+    readList(source.roles),
+    readList(source.decisionLogs),
   ]);
+
+  if (!source.decisionLogs) {
+    warnings.push(`No "decisionLogs" in notion-sources.json: every role reads as unratified.`);
+  }
+  const ratifiedByRole = latestGovernanceChange(decisionLogTables);
 
   const nodes = [];
   const circleIdByName = new Map();
 
+  const circleTally = readTable("Circles (Register)", circlePages, ["Circle", "Parent circle"]);
   circlePages.forEach((page, i) => {
     const props = page.properties;
     const name = extractText(props["Circle"]);
-    if (!name) return;
+    if (!name) { skip(circleTally, "no name"); return; }
+    circleTally.used++;
     nodes.push({
       id: `circle-${i}`,
       notionId: page.id,
@@ -234,16 +333,26 @@ async function readVdl() {
   let roleIndex = 0;
   let attributedByTable = 0;
   let retired = 0;
+  let decidedButInherited = 0;
 
   for (const table of roleTables) {
+    const tally = readTable(`${table.circle} Roles`, table.pages,
+      ["Role", "Circle", "Filled by", "Role type", "Review status"]);
     for (const page of table.pages) {
       const props = page.properties;
       const name = extractText(props["Role"]);
-      if (!name) continue;
+      if (!name) { skip(tally, "no name"); continue; }
 
       // Retired roles are left out entirely: they are history, not structure.
       const reviewStatus = extractSelect(props["Review status"]) || "Active";
-      if (reviewStatus === "Retired") { retired++; continue; }
+      if (reviewStatus === "Retired") { retired++; skip(tally, "Retired"); continue; }
+      tally.used++;
+
+      // Only an Active role takes a ratification date. "Inherited — to review" is
+      // drawn as unratified even when a decision names it: that is what the
+      // status says, and a blank ratifiedOn is how the renderer already draws it.
+      const decided = ratifiedByRole.get(page.id) || "";
+      if (decided && reviewStatus !== "Active") decidedButInherited++;
 
       const roleType = extractSelect(props["Role type"]) || "Defined Role";
 
@@ -269,12 +378,7 @@ async function readVdl() {
         accountabilityCount: countLines(extractText(props["Accountabilities"])),
         circleNotionIds,
         status: "Active",
-        // "Inherited — to review" is drawn as unratified, which is exactly what a
-        // blank ratification date already means, so the renderer needs no change.
-        // Active roles should take their date from the role's latest Decision —
-        // but no Decisions database is listed in notion-sources.json, so there is
-        // nothing to read it from yet. Blank until there is. See issue #19.
-        ratifiedOn: "",
+        ratifiedOn: reviewStatus === "Active" ? decided : "",
         reviewDate: extractDate(props["Review date"]),
       });
 
@@ -285,8 +389,10 @@ async function readVdl() {
     }
   }
 
+  const peopleTally = readTable("People (Register)", peoplePages, ["Name"]);
   peoplePages.forEach((page, i) => {
     const name = extractText(page.properties["Name"]);
+    peopleTally.used++;
     nodes.push({
       id: `person-${i}`,
       notionId: page.id,
@@ -308,6 +414,13 @@ async function readVdl() {
       `their Roles table's circle — worth fixing in Notion.`,
     );
   }
+  if (decidedButInherited) {
+    console.error(
+      `${decidedButInherited} role(s) named by a Governance Change are still "Inherited — to review", ` +
+      `so they are drawn unratified until their review status changes.`,
+    );
+  }
+  reportSources();
 
   return nodes;
 }
