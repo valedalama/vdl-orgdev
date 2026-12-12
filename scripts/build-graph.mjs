@@ -65,7 +65,7 @@ if (!Array.isArray(source.roles) || source.roles.length === 0 || source.roles.so
 }
 // Further tables, one list per kind, each optional: a source without one simply
 // has no input for the field it feeds, and the reader says so when it runs.
-const OPTIONAL_LISTS = ["decisionLogs"];
+const OPTIONAL_LISTS = ["decisionLogs", "domains"];
 for (const kind of OPTIONAL_LISTS) {
   const list = source[kind];
   if (list !== undefined && (!Array.isArray(list) || list.some((t) => !t?.id))) {
@@ -213,6 +213,9 @@ async function readOrgdev() {
 // 4. Ratification is not a field on the role. It is the latest Governance Change
 //    in the circle's Decision Log whose Role links to the role. See
 //    latestGovernanceChange below.
+// 5. Domains are rows in each circle's Domains table, not a relation on the
+//    role. A row counts for the role its Role relation links to; an empty Role
+//    means the domain belongs to the circle itself. See countLinkedRows below.
 const countLines = (s) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).length;
 
 // ── what was read, and what was missing ──────────────────────────────────────
@@ -270,6 +273,28 @@ function reportSources() {
 // carrying a time can't outrank a later date by string comparison.
 const GOVERNANCE_CHANGE = "Governance Change";
 
+// ── rows that hang off a role ────────────────────────────────────────────────
+// Domains (and, next, Accountabilities) live in their own tables, one per
+// circle, each row linking to a role through Role. This counts, per role page
+// id, the rows that link to it, leaving out Retired ones: those are history.
+// "Inherited — to review" rows count, because the thing exists, only its
+// review is outstanding. An empty Role belongs to the circle, so to no role.
+function countLinkedRows(tables, kind) {
+  const counts = new Map();
+  for (const t of tables) {
+    const tally = readTable(`${t.circle} ${kind}`, t.pages, ["Role", "Review status"]);
+    for (const page of t.pages) {
+      const p = page.properties;
+      if (extractSelect(p["Review status"]) === "Retired") { skip(tally, "Retired"); continue; }
+      const roleIds = extractRelationIds(p["Role"]);
+      if (roleIds.length === 0) { skip(tally, "circle-level (no Role)"); continue; }
+      tally.used++;
+      for (const id of roleIds) counts.set(id, (counts.get(id) || 0) + 1);
+    }
+  }
+  return counts;
+}
+
 function latestGovernanceChange(logTables) {
   const latest = new Map();
   for (const t of logTables) {
@@ -293,17 +318,22 @@ function latestGovernanceChange(logTables) {
 async function readVdl() {
   const readList = (list) =>
     Promise.all((list || []).map(async (t) => ({ circle: t.circle, pages: await queryDatabase(t.id) })));
-  const [circlePages, peoplePages, roleTables, decisionLogTables] = await Promise.all([
+  const [circlePages, peoplePages, roleTables, decisionLogTables, domainTables] = await Promise.all([
     queryDatabase(source.circles),
     queryDatabase(source.people),
     readList(source.roles),
     readList(source.decisionLogs),
+    readList(source.domains),
   ]);
 
   if (!source.decisionLogs) {
     warnings.push(`No "decisionLogs" in notion-sources.json: every role reads as unratified.`);
   }
   const ratifiedByRole = latestGovernanceChange(decisionLogTables);
+  if (!source.domains) {
+    warnings.push(`No "domains" in notion-sources.json: every role reads 0 domains.`);
+  }
+  const domainsByRole = countLinkedRows(domainTables, "Domains");
 
   const nodes = [];
   const circleIdByName = new Map();
@@ -374,7 +404,7 @@ async function readVdl() {
         nodeType: "role",
         roleType,
         core: CORE_ROLE_TYPES.includes(roleType),
-        domainCount: 0,                             // no Domains table in this workspace yet
+        domainCount: domainsByRole.get(page.id) || 0,
         accountabilityCount: countLines(extractText(props["Accountabilities"])),
         circleNotionIds,
         status: "Active",

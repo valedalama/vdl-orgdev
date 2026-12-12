@@ -166,6 +166,23 @@ const newLogCasa = [
   decision("Governance Change", "2026-06-06", "vr4"),
   decision("Interpretation", "2026-07-07", "vr4"),
 ];
+// Domains. vr1 has an Active and an Inherited domain (both count) and a Retired
+// one (doesn't); one VdL Operations domain has no Role, so it is the circle's own.
+// vr4 (FarmOps) gets a domain from CasaOps' table, joined by page id. FarmOps'
+// own table is empty, which can't be checked for properties and must not warn.
+const domain = (name, status, ...roles) => ({
+  id: `dom-${name}`,
+  properties: { Name: title(name), Description: rtxt(""), Role: rel(...roles), "Review status": sel(status) },
+});
+const newDomainsOps = [
+  domain("Ops budget", "Active", "vr1"),
+  domain("Ops calendar", "Inherited — to review", "vr1"),
+  domain("Old shed", "Retired", "vr1"),
+  domain("The land", "Active"),
+];
+const newDomainsCasa = [domain("Compost bays", "Active", "vr4")];
+const newDomainsFarm = [];
+
 const newLogFarm = [
   { id: "d-farm", properties: { Type: sel("Governance Change"), Date: dt("2027-01-01"),
       Role: rel("vr4"), Name: title("x") } },
@@ -243,6 +260,9 @@ const newTables = {
   [NEW.decisionLogs[0].id]: newLogOps,
   [NEW.decisionLogs[1].id]: newLogCasa,
   [NEW.decisionLogs[2].id]: newLogFarm,
+  [NEW.domains[0].id]: newDomainsOps,
+  [NEW.domains[1].id]: newDomainsCasa,
+  [NEW.domains[2].id]: newDomainsFarm,
 };
 globalThis.fetch = makeFetch(newTables, NEW.roles[0].id);
 process.env.NOTION_API_KEY_VDL = "fake-vdl-key";
@@ -276,8 +296,11 @@ check("no member edges: this workspace records no circle membership",
 check("Accountabilities text -> 3 non-empty lines", byName("circleLead: Ops")?.accountabilityCount === 3,
   String(byName("circleLead: Ops")?.accountabilityCount));
 check("empty Accountabilities -> 0", byName("Housekeeping")?.accountabilityCount === 0);
-check("domainCount is 0 everywhere (no Domains table yet)",
-  g.nodes.filter((n) => n.nodeType === "role").every((n) => n.domainCount === 0));
+check("domainCount: Active and Inherited count, Retired and circle-level don't",
+  byName("circleLead: Ops")?.domainCount === 2, String(byName("circleLead: Ops")?.domainCount));
+check("domainCount: joined by page id across circles", byName("Compost")?.domainCount === 1,
+  String(byName("Compost")?.domainCount));
+check("domainCount: a role no domain links to reads 0", byName("Housekeeping")?.domainCount === 0);
 check("core role renamed to its type, fullName kept",
   byName("circleLead: Ops")?.name === "Circle Lead" && byName("circleLead: Ops")?.core === true);
 check("missing Role type defaults to Defined Role, not core",
@@ -308,13 +331,16 @@ const buildSummary = existsSync(BUILD_SUMMARY) ? readFileSync(BUILD_SUMMARY, "ut
 check("the run summary has a Sources read table with every table in it",
   buildSummary.includes("## Sources read [vdl]") &&
   ["Circles (Register)", "People (Register)", "VdL Operations Roles", "CasaOps Roles", "FarmOps Roles",
-   "VdL Operations Decision Log", "CasaOps Decision Log", "FarmOps Decision Log"]
+   "VdL Operations Decision Log", "CasaOps Decision Log", "FarmOps Decision Log",
+   "VdL Operations Domains", "CasaOps Domains", "FarmOps Domains"]
     .every((t) => buildSummary.includes(`| ${t} |`)),
   JSON.stringify(buildSummary.slice(0, 200)));
 check("the totals say what was skipped and why",
   buildSummary.includes("| VdL Operations Decision Log | 4 | 2 | 1 not a Governance Change, 1 no Role |") &&
   buildSummary.includes("| FarmOps Decision Log | 1 | 0 | 1 no Date decided |") &&
-  buildSummary.includes("| VdL Operations Roles | 2 | 1 | 1 Retired |"),
+  buildSummary.includes("| VdL Operations Roles | 2 | 1 | 1 Retired |") &&
+  buildSummary.includes("| VdL Operations Domains | 4 | 2 | 1 Retired, 1 circle-level (no Role) |") &&
+  buildSummary.includes("| FarmOps Domains | 0 | 0 | — |"),
   buildSummary.split("\n").filter((l) => l.startsWith("| ")).join(" / "));
 check("the warning is in the run summary too", buildSummary.includes("**Warnings**") &&
   buildSummary.includes('FarmOps Decision Log has no property "Date decided"'));
