@@ -2,100 +2,148 @@
   "nodes": [
     {
       "id": "circle-0",
-      "name": "Groups & Retreats",
-      "fullName": "Groups & Retreats",
-      "purpose": "To host groups and retreats in a coherent, respectful, and regenerative way, offering integrated experiences that align accommodation, food, activities, and land stewardship.",
-      "status": "Active",
-      "nodeType": "circle",
-      "level": 2,
-      "notionUrl": "https://notion.so/2ff36f7437588184b772d3e90fcb3c49"
-    },
-    {
-      "id": "circle-1",
-      "name": "Activities",
-      "fullName": "Activities",
-      "purpose": "To design and host learning, wellbeing, and creative activities that support connection with self, others, and the land, using Vale da Lama's spaces as living classrooms.",
-      "status": "Active",
-      "nodeType": "circle",
-      "level": 2,
-      "notionUrl": "https://notion.so/2ff36f743758815ba395fc127aa0f97f"
-    },
-    {
-      "id": "circle-2",
-      "name": "B&B Accommodations",
-      "fullName": "B&B Accommodations",
-      "purpose": "To provide welcoming, comfortable, and regenerative accommodation that allows guests to rest, reconnect, and feel at home within the living ecosystem of Vale da Lama.",
-      "status": "Active",
-      "nodeType": "circle",
-      "level": 2,
-      "notionUrl": "https://notion.so/2ff36f7437588124ae64d339ce245653"
-    },
-    {
-      "id": "circle-3",
-      "name": "Restaurant",
-      "fullName": "Restaurant",
-      "purpose": "To offer nourishing, seasonal food experiences rooted in the farm's production, embodying the Farm → Fork → Farm cycle, where food supports human health, local economy, and soil regeneration.",
-      "status": "Active",
-      "nodeType": "circle",
-      "level": 2,
-      "notionUrl": "https://notion.so/2ff36f74375881e69610d90d8c080904"
-    },
-    {
-      "id": "circle-4",
-      "name": "OMG: Organic Market Garden",
-      "fullName": "OMG: Organic Market Garden",
-      "purpose": "Everything you need to be well-nourished",
-      "status": "Active",
-      "nodeType": "circle",
-      "level": 2,
-      "notionUrl": "https://notion.so/2e336f743758803a9abfd914c0c78fd0"
-    },
-    {
-      "id": "circle-5",
       "name": "HFC: Holistic Farm Care",
       "fullName": "HFC: Holistic Farm Care",
       "purpose": "Living Soil, growing ever-more abundant",
-      "status": "Active",
+      "status": "Inherited — to review",
       "nodeType": "circle",
       "level": 2,
-      "notionUrl": "https://notion.so/2e336f74375880649143c85dfb4859bb"
+      "notionUrl": "https://notion.so/433153de561781aab672d0c0af611edb"
+    },
+    {
+      "id": "circle-1",
+      "name": "OMG: Organic Market Garden",
+      "fullName": "OMG: Organic Market Garden",
+      "purpose": "Everything you need to be well-nourished",
+      "status": "Inherited — to review",
+      "nodeType": "circle",
+      "level": 2,
+      "notionUrl": "https://notion.so/433153de5617810f9f58f67093356a5c"
+    },
+    {
+      "id": "circle-2",
+      "name": "Groups & Retreats",
+      "fullName": "Groups & Retreats",
+      "purpose": "To host groups and retreats in a coherent, respectful, and regenerative way, offering integrated experiences that align accommodation, food, activities, and land stewardship.",
+      "status": "Inherited — to review",
+      "nodeType": "circle",
+      "level": 2,
+      "notionUrl": "https://notion.so/433153de5617817b8cbcce42a51813f2"
+    },
+    {
+      "id": "circle-3",
+      "name": "B&B Accommodations",
+      "fullName": "B&B Accommodations",
+      "purpose": "To provide welcoming, comfortable, and regenerative accommodation that allows guests to rest, reconnect, and feel at home within the living ecosystem of Vale da Lama.",
+      "status": "Inherited — to review",
+      "nodeType": "circle",
+      "level": 2,
+      "notionUrl": "https://notion.so/433153de561781719e96f687169ae347"
+    },
+    {
+      "id": "circle-4",
+      "name": "Activities",
+      "fullName": "Activities",
+      "purpose": "To design and host learning, wellbeing, and creative activities that support connection with self, others, and the land, using Vale da Lama's spaces as living classrooms.",
+      "status": "Inherited — to review",
+      "nodeType": "circle",
+      "level": 2,
+      "notionUrl": "https://notion.so/433153de561781e79422c4bfafc2dfd9"
+    },
+    {
+      "id": "circle-5",
+      "name": "Restaurant",
+      "fullName": "Restaurant",
+      "purpose": "To offer nourishing, seasonal food experiences rooted in the farm's production, embodying the Farm → Fork → Farm cycle, where food supports human health, local economy, and soil regeneration.",
+      "status": "Inherited — to review",
+      "nodeType": "circle",
+      "level": 2,
+      "notionUrl": "https://notion.so/433153de561781b79e7fff56745d22e0"
     },
     {
       "id": "circle-6",
-      "name": "VdL Farm",
-      "fullName": "VdL Farm",
-      "purpose": "A holarchy of richly interconnected entities",
+      "name": "FarmOps",
+      "fullName": "FarmOps",
+      "purpose": "The Regenerative Farm Circle exists to regenerate the landscape, produce food and knowledge, increase biodiversity, and demonstrate that it is possible to restore ecosystems through regenerative agriculture.\nIt cares for Quinta Vale da Lama as a living system, balancing agricultural production, ecological regeneration, animal welfare, and the responsible management of natural resources.\nIts work feeds Casa Vale da Lama, inspires visitors, promotes learning, and contributes to the Purpose of the organisation.\n---",
       "status": "Active",
       "nodeType": "circle",
-      "level": 0,
-      "notionUrl": "https://notion.so/2e336f743758808a930bea6e793d9f2a"
+      "level": 1,
+      "notionUrl": "https://notion.so/42d153de561780c0a3e6d86f168281c4"
     },
     {
       "id": "circle-7",
-      "name": "Farm Ops",
-      "fullName": "Farm Ops",
-      "purpose": "Regenerative Organic Agriculture",
+      "name": "CasaOps",
+      "fullName": "CasaOps",
+      "purpose": "The Casa Circle exists to create authentic hospitality experiences that allow people to live the Purpose of Vale da Lama.\nIt welcomes guests, visitors and participants in retreats, workshops, events and other experiences, providing moments deeply connected to nature, food, regeneration and community.\nMore than providing a service, it turns every visit into an opportunity to know, feel and live Vale da Lama.\n---",
       "status": "Active",
       "nodeType": "circle",
       "level": 1,
-      "notionUrl": "https://notion.so/2e336f743758806596e6f75db46e9fb3"
+      "notionUrl": "https://notion.so/42d153de5617809dae14f52bd34c78a1"
     },
     {
       "id": "circle-8",
-      "name": "Casa Ops",
-      "fullName": "Casa Ops",
-      "purpose": "Comfort Rooted in Nature",
+      "name": "VdL Operations",
+      "fullName": "VdL Operations",
+      "purpose": "The Operations Circle implements the Strategy of Vale da Lama and directs the day-to-day operations of the organisation.\nIt connects the Purpose, the Mission, the Vision and the Strategy of Vale da Lama to the work carried out by the different Circles, ensuring that the whole organisation moves in the same direction.\nIts role is to create the conditions for the whole organisation to function as a single system, while respecting the autonomy of each Circle.\n---",
       "status": "Active",
       "nodeType": "circle",
-      "level": 1,
-      "notionUrl": "https://notion.so/2e336f743758809291bfc1952e50e230"
+      "level": 0,
+      "notionUrl": "https://notion.so/42d153de56178034ae3efb9a100d2b68"
     },
     {
       "id": "role-0",
+      "name": "Human Resources",
+      "fullName": "Human Resources",
+      "purpose": "Human Resources cares for people, culture, development and the wellbeing of the team.",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": true,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/433153de561781cf9384c18305d5ed61"
+    },
+    {
+      "id": "role-1",
+      "name": "Accounting",
+      "fullName": "Accounting",
+      "purpose": "Accounting ensures financial health, transparency and the sound governance of resources.",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 1,
+      "accountabilityCount": 1,
+      "notionUrl": "https://notion.so/433153de5617817180a8eddf7df95a35"
+    },
+    {
+      "id": "role-2",
+      "name": "Marketing",
+      "fullName": "Marketing",
+      "purpose": "Marketing tells the story of Vale da Lama and connects the organisation to its community and to the world.",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 1,
+      "accountabilityCount": 1,
+      "notionUrl": "https://notion.so/433153de561781b085d3f0ebd463061f"
+    },
+    {
+      "id": "role-3",
       "name": "Farm Developer",
       "fullName": "Farm Developer",
       "purpose": "",
-      "status": "Active",
+      "status": "Inherited — to review",
       "nodeType": "role",
       "roleType": "Defined Role",
       "core": false,
@@ -104,12 +152,316 @@
       "reviewDate": "",
       "domainCount": 0,
       "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/42836f743758819ca018cc8f51b3885d"
+      "notionUrl": "https://notion.so/433153de561781779101f2c8c68ee151"
     },
     {
-      "id": "role-1",
+      "id": "role-4",
+      "name": "Facilities Maintenance",
+      "fullName": "Facilities Maintenance",
+      "purpose": "Physical Structures & Infrastructures all in good state of repair",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/433153de561781aea7ccf0a1adb8a2f8"
+    },
+    {
+      "id": "role-5",
+      "name": "Landscape Design",
+      "fullName": "Landscape Design",
+      "purpose": "All landplots of farm as beautiful as they are functional:  Ecologically, Economically & Socially",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 1,
+      "accountabilityCount": 2,
+      "notionUrl": "https://notion.so/433153de561781c49d16c9b096a7cecd"
+    },
+    {
+      "id": "role-6",
+      "name": "Finance",
+      "fullName": "Finance",
+      "purpose": "Manage cashflow",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 1,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/433153de561781879937d84d7ecba835"
+    },
+    {
+      "id": "role-7",
+      "name": "FundingSteward",
+      "fullName": "FundingSteward",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "2026-12-07",
+      "reviewDate": "2027-06-07",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/432153de5617805782c9d134d5835226"
+    },
+    {
+      "id": "role-8",
       "name": "Facilitator",
-      "fullName": "Facilitator: Farm Ops",
+      "fullName": "FacilitatorVdL",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Facilitator",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/42d153de5617806bad1dc6edf161252b"
+    },
+    {
+      "id": "role-9",
+      "name": "Circle Rep",
+      "fullName": "RepFarm",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Circle Rep",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/42d153de561780608b20c8e2aa558402"
+    },
+    {
+      "id": "role-10",
+      "name": "Circle Lead",
+      "fullName": "LeadFarm",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Circle Lead",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/42d153de56178004b568cfef768b2ecc"
+    },
+    {
+      "id": "role-11",
+      "name": "Circle Rep",
+      "fullName": "RepCasa",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Circle Rep",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/42d153de56178082879ffcfb92ab51c6"
+    },
+    {
+      "id": "role-12",
+      "name": "Circle Lead",
+      "fullName": "LeadCasa",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Circle Lead",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/42d153de5617807a93e4e6776e4b7938"
+    },
+    {
+      "id": "role-13",
+      "name": "Secretary",
+      "fullName": "SecretaryVdL",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Secretary",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/42d153de5617808fad29d4f9086dbb7c"
+    },
+    {
+      "id": "role-14",
+      "name": "Circle Lead",
+      "fullName": "LeadVdL",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Circle Lead",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/42d153de561780a9b065f0d3e755bc28"
+    },
+    {
+      "id": "role-15",
+      "name": "Secretary",
+      "fullName": "SecretaryCasa",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "role",
+      "roleType": "Secretary",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/433153de561781f8979df8c9620f4af9"
+    },
+    {
+      "id": "role-16",
+      "name": "Circle Rep",
+      "fullName": "RepB&B",
+      "purpose": "Brings tensions from B&B to Casa Ops",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Circle Rep",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 1,
+      "notionUrl": "https://notion.so/433153de561781b1b269e81b248d553c"
+    },
+    {
+      "id": "role-17",
+      "name": "Circle Lead",
+      "fullName": "LeadActivities",
+      "purpose": "Holds the purpose of the Activities sub-circle, sets priorities for activities and space use, allocates roles and resources",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Circle Lead",
+      "core": true,
+      "vacant": true,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 7,
+      "accountabilityCount": 5,
+      "notionUrl": "https://notion.so/433153de5617819cbbcff9806ac03757"
+    },
+    {
+      "id": "role-18",
+      "name": "Circle Lead",
+      "fullName": "LeadRestaurant",
+      "purpose": "Holds the purpose of the Restaurant sub-circle, sets priorities and focus, allocates roles and resources within the sub-circle",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Circle Lead",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 6,
+      "accountabilityCount": 6,
+      "notionUrl": "https://notion.so/433153de561781fc817be3e1e5c5caa3"
+    },
+    {
+      "id": "role-19",
+      "name": "Kitchen Design",
+      "fullName": "Kitchen Design",
+      "purpose": "An open-concept kitchen that pleases both kitchen workers and dining guests",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 1,
+      "accountabilityCount": 1,
+      "notionUrl": "https://notion.so/433153de56178100aadbef773c1da15c"
+    },
+    {
+      "id": "role-20",
+      "name": "Circle Rep",
+      "fullName": "RepOMG",
+      "purpose": "Brings tensions from OMG to Farm Ops",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Circle Rep",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/433153de5617817b86adf7289e7bab54"
+    },
+    {
+      "id": "role-21",
+      "name": "Circle Lead",
+      "fullName": "LeadOMG",
+      "purpose": "Everything you need to be well-nourished",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Circle Lead",
+      "core": true,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/433153de561781768c43dd0a86fe8ca8"
+    },
+    {
+      "id": "role-22",
+      "name": "SilviCulture",
+      "fullName": "SilviCulture",
+      "purpose": "Healthy & Fruitful trees",
+      "status": "Inherited — to review",
+      "nodeType": "role",
+      "roleType": "Defined Role",
+      "core": false,
+      "vacant": false,
+      "ratifiedOn": "",
+      "reviewDate": "",
+      "domainCount": 1,
+      "accountabilityCount": 1,
+      "notionUrl": "https://notion.so/433153de56178173942ed87e662281af"
+    },
+    {
+      "id": "role-23",
+      "name": "Facilitator",
+      "fullName": "FacilitatorFarm",
       "purpose": "Facilitates the Farm Ops Circle's governance and tactical meetings.",
       "status": "Active",
       "nodeType": "role",
@@ -120,28 +472,12 @@
       "reviewDate": "",
       "domainCount": 0,
       "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/3cc36f743758815a9ae5d1763182cbc1"
+      "notionUrl": "https://notion.so/433153de561781e79deef618a830f988"
     },
     {
-      "id": "role-2",
-      "name": "Facilities Maintenance",
-      "fullName": "Facilities Maintenance",
-      "purpose": "Physical Structures & Infrastructures all in good state of repair",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Defined Role",
-      "core": false,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/30f36f7437588035b6bafa8d19ae78bf"
-    },
-    {
-      "id": "role-3",
+      "id": "role-24",
       "name": "Secretary",
-      "fullName": "Secretary: Farm Ops",
+      "fullName": "SecretaryFarm",
       "purpose": "Maintains governance records for the Farm Ops Circle",
       "status": "Active",
       "nodeType": "role",
@@ -152,416 +488,32 @@
       "reviewDate": "",
       "domainCount": 0,
       "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/30136f7437588004bdaae7b85fbcaeb1"
-    },
-    {
-      "id": "role-4",
-      "name": "Circle Rep",
-      "fullName": "circleRep: OMG: Organic Market Garden",
-      "purpose": "Brings tensions from OMG to Farm Ops",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/30136f743758802fa621c25e1da76611"
-    },
-    {
-      "id": "role-5",
-      "name": "Circle Lead",
-      "fullName": "circleLead: OMG: Organic Market Garden",
-      "purpose": "Everything you need to be well-nourished",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Lead",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/30136f74375880a19c5ff31c5bcf0e5c"
-    },
-    {
-      "id": "role-6",
-      "name": "Circle Rep",
-      "fullName": "circleRep: VdL Farm",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/30136f74375880ef9f93ecc08313e40a"
-    },
-    {
-      "id": "role-7",
-      "name": "Circle Lead",
-      "fullName": "circleLead: VdL Farm",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Lead",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/30136f743758808ebfcfefdd6787df49"
-    },
-    {
-      "id": "role-8",
-      "name": "Secretary",
-      "fullName": "Secretary — B&B Accommodations",
-      "purpose": "Maintains governance records for the B&B sub-circle",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Secretary",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ff36f74375881649bf6f5cdfd90a35e"
-    },
-    {
-      "id": "role-9",
-      "name": "Circle Rep",
-      "fullName": "circleRep: B&B Accommodations",
-      "purpose": "Brings tensions from B&B to Casa Ops",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 1,
-      "notionUrl": "https://notion.so/2ff36f74375881a48081d533a09be8c3"
-    },
-    {
-      "id": "role-10",
-      "name": "Secretary",
-      "fullName": "Secretary — Activities",
-      "purpose": "Maintains governance records for the Activities sub-circle",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Secretary",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ff36f743758814b80add7e799334647"
-    },
-    {
-      "id": "role-11",
-      "name": "Secretary",
-      "fullName": "Secretary — Groups & Retreats",
-      "purpose": "Maintains governance records for the Groups & Retreats sub-circle",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Secretary",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ff36f743758814ea651e922512fd9a7"
-    },
-    {
-      "id": "role-12",
-      "name": "Circle Rep",
-      "fullName": "circleRep: Groups & Retreats",
-      "purpose": "Brings tensions from Groups & Retreats to Casa Ops",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ff36f743758813eb58fed3e82a2f8e1"
-    },
-    {
-      "id": "role-13",
-      "name": "Secretary",
-      "fullName": "Secretary — Restaurant",
-      "purpose": "Maintains governance records for the Restaurant sub-circle",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Secretary",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ff36f743758811eacfff0df6add6ada"
-    },
-    {
-      "id": "role-14",
-      "name": "Circle Rep",
-      "fullName": "circleRep: Restaurant",
-      "purpose": "Brings tensions from the Restaurant to Casa Ops",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ff36f74375881cb9173c4010cc4376f"
-    },
-    {
-      "id": "role-15",
-      "name": "Circle Rep",
-      "fullName": "circleRep: Activities",
-      "purpose": "Brings tensions from Activities to Casa Ops",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ff36f743758811b9232fc086aa23c61"
-    },
-    {
-      "id": "role-16",
-      "name": "Circle Lead",
-      "fullName": "circleLead: Activities",
-      "purpose": "Holds the purpose of the Activities sub-circle, sets priorities for activities and space use, allocates roles and resources",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Circle Lead",
-      "core": true,
-      "vacant": true,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 7,
-      "accountabilityCount": 5,
-      "notionUrl": "https://notion.so/2ff36f74375881a6a9fad8fce09aec57"
-    },
-    {
-      "id": "role-17",
-      "name": "Circle Lead",
-      "fullName": "circleLead: Restaurant",
-      "purpose": "Holds the purpose of the Restaurant sub-circle, sets priorities and focus, allocates roles and resources within the sub-circle",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Circle Lead",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 6,
-      "accountabilityCount": 6,
-      "notionUrl": "https://notion.so/2ff36f74375881049ca4cad9e2f4dccd"
-    },
-    {
-      "id": "role-18",
-      "name": "SilviCulture",
-      "fullName": "SilviCulture",
-      "purpose": "Healthy & Fruitful trees",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Defined Role",
-      "core": false,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 1,
-      "accountabilityCount": 2,
-      "notionUrl": "https://notion.so/2ee36f743758809b9533ca79c0927db6"
-    },
-    {
-      "id": "role-19",
-      "name": "Water Guardian",
-      "fullName": "Water Guardian",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Defined Role",
-      "core": false,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ee36f743758800bb7b3c3a3423715f8"
-    },
-    {
-      "id": "role-20",
-      "name": "Circle Rep",
-      "fullName": "circleRep: Farm Ops",
-      "purpose": "Brings tensions from Farm Ops circle to VdL Farm circle",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "2026-08-31",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ed36f743758807daaedf4d58762c928"
-    },
-    {
-      "id": "role-21",
-      "name": "Circle Lead",
-      "fullName": "circleLead: Farm Ops",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Lead",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "2026-08-31",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ed36f7437588091990dd9b7d85fe75d"
-    },
-    {
-      "id": "role-22",
-      "name": "Circle Rep",
-      "fullName": "circleRep: Casa Ops",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Rep",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ed36f743758801aabf2c6c479fed940"
-    },
-    {
-      "id": "role-23",
-      "name": "Circle Lead",
-      "fullName": "circleLead: Casa Ops",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Circle Lead",
-      "core": true,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 0,
-      "accountabilityCount": 0,
-      "notionUrl": "https://notion.so/2ed36f743758808f84def14ce974f29a"
-    },
-    {
-      "id": "role-24",
-      "name": "Marketing",
-      "fullName": "Marketing",
-      "purpose": "Manage marketing plan",
-      "status": "Vacant",
-      "nodeType": "role",
-      "roleType": "Defined Role",
-      "core": false,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 1,
-      "accountabilityCount": 1,
-      "notionUrl": "https://notion.so/2ec36f74375880f981adfc5501d4f9c9"
+      "notionUrl": "https://notion.so/433153de561781108da1d8bb8570cb45"
     },
     {
       "id": "role-25",
-      "name": "Accounting",
-      "fullName": "Accounting",
-      "purpose": "Company accounts kept current, accurate & transparent",
-      "status": "Active",
+      "name": "Water Guardian",
+      "fullName": "Water Guardian",
+      "purpose": "",
+      "status": "Inherited — to review",
       "nodeType": "role",
       "roleType": "Defined Role",
       "core": false,
       "vacant": false,
       "ratifiedOn": "",
       "reviewDate": "",
-      "domainCount": 1,
-      "accountabilityCount": 1,
-      "notionUrl": "https://notion.so/2eb36f7437588009a960c003eaf6009e"
-    },
-    {
-      "id": "role-26",
-      "name": "Landscape Design",
-      "fullName": "Landscape Design",
-      "purpose": "All landplots of farm as beautiful as they are functional:  Ecologically, Economically & Socially",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Defined Role",
-      "core": false,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 1,
-      "accountabilityCount": 2,
-      "notionUrl": "https://notion.so/2e336f74375880d1944ae8bf040d017b"
-    },
-    {
-      "id": "role-27",
-      "name": "Kitchen Design",
-      "fullName": "Kitchen Design",
-      "purpose": "An open-concept kitchen that pleases both kitchen workers and dining guests",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Defined Role",
-      "core": false,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 1,
-      "accountabilityCount": 1,
-      "notionUrl": "https://notion.so/2e336f7437588062a931f32a37b32d4c"
-    },
-    {
-      "id": "role-28",
-      "name": "Finance",
-      "fullName": "Finance",
-      "purpose": "Manage cashflow",
-      "status": "Active",
-      "nodeType": "role",
-      "roleType": "Defined Role",
-      "core": false,
-      "vacant": false,
-      "ratifiedOn": "",
-      "reviewDate": "",
-      "domainCount": 1,
-      "accountabilityCount": 1,
-      "notionUrl": "https://notion.so/2e336f7437588032904ae81deae757c1"
+      "domainCount": 0,
+      "accountabilityCount": 0,
+      "notionUrl": "https://notion.so/433153de561781a5addbf235c159f33e"
     },
     {
       "id": "person-0",
-      "name": "Miguel",
-      "fullName": "Miguel",
+      "name": "Chef Pedro",
+      "fullName": "Chef Pedro",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/30136f74375880609ecfcaa07e17b85a"
+      "notionUrl": "https://notion.so/433153de56178110b411c9c63c328671"
     },
     {
       "id": "person-1",
@@ -570,139 +522,157 @@
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/30136f74375880cdb5c3c8df715540af"
+      "notionUrl": "https://notion.so/433153de56178155910dcdf661bc2471"
     },
     {
       "id": "person-2",
-      "name": "Ana",
+      "name": "Ana Maria",
       "fullName": "Ana Maria",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/30136f7437588083b115f42581f72733"
+      "notionUrl": "https://notion.so/433153de5617813d9888f7c8be44cb7d"
     },
     {
       "id": "person-3",
-      "name": "Pedro",
-      "fullName": "Chef Pedro",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "person",
-      "notionUrl": "https://notion.so/30136f74375880e9a146e49df49fdf02"
-    },
-    {
-      "id": "person-4",
       "name": "Charlotte",
       "fullName": "Charlotte",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/30136f743758806bb410c0c9339fbb41"
+      "notionUrl": "https://notion.so/433153de561781ab96bcde034540fb38"
+    },
+    {
+      "id": "person-4",
+      "name": "Henrico",
+      "fullName": "Henrico",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "person",
+      "notionUrl": "https://notion.so/433153de5617818aa20ef9ee5dd5a2a5"
     },
     {
       "id": "person-5",
       "name": "Luis",
-      "fullName": "Luis Silva",
+      "fullName": "Luis",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/2ee36f74375880d99c01f0ace01bb261"
+      "notionUrl": "https://notion.so/433153de561781bb830ff7d0dd93bff4"
     },
     {
       "id": "person-6",
-      "name": "Henrico",
-      "fullName": "Henrico Sousa",
+      "name": "Ricardo",
+      "fullName": "Ricardo",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/2ee36f74375880e18e67c417a44bc52c"
+      "notionUrl": "https://notion.so/42d153de561780548b29da0e2911c549"
     },
     {
       "id": "person-7",
-      "name": "Anna",
-      "fullName": "Anna Pelegrim",
+      "name": "Nita",
+      "fullName": "Nita",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/2ed36f74375880acb19bd56b964c40db"
+      "notionUrl": "https://notion.so/42d153de561780a699a1d7b7cfb4c970"
     },
     {
       "id": "person-8",
-      "name": "Hugo",
-      "fullName": "Hugo Barbosa",
+      "name": "Miguel",
+      "fullName": "Miguel",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/2ed36f74375880eaa030dfdbe5c9dafa"
+      "notionUrl": "https://notion.so/42d153de5617808facfbf52389909ec8"
     },
     {
       "id": "person-9",
-      "name": "Ricardo",
-      "fullName": "Ricardo Gomes",
-      "purpose": "",
-      "status": "Active",
-      "nodeType": "person",
-      "notionUrl": "https://notion.so/2ed36f743758804cbde3cdbea3dc8e21"
-    },
-    {
-      "id": "person-10",
       "name": "Eunice",
       "fullName": "Eunice",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/2ed36f74375880519c82fe6d5acdeff6"
+      "notionUrl": "https://notion.so/42d153de56178016b630f1a5eb29d4a4"
+    },
+    {
+      "id": "person-10",
+      "name": "Catarina",
+      "fullName": "Catarina",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "person",
+      "notionUrl": "https://notion.so/42d153de561780569a6ddba27c286da1"
     },
     {
       "id": "person-11",
-      "name": "Catarina",
-      "fullName": "Catarina Shepherd",
+      "name": "Maria",
+      "fullName": "Maria",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/2ed36f74375880daa0fec38471576966"
+      "notionUrl": "https://notion.so/42d153de5617818b969bc25bdb212826"
     },
     {
       "id": "person-12",
-      "name": "Nita",
-      "fullName": "Nita Barroca",
+      "name": "Hugo",
+      "fullName": "Hugo",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/5cf0fd8e9e404c25a84c18611e23753f"
+      "notionUrl": "https://notion.so/42d153de561781969b06fc3e603f8806"
     },
     {
       "id": "person-13",
-      "name": "Walt",
-      "fullName": "Walt Ludwick",
+      "name": "Anna",
+      "fullName": "Anna",
       "purpose": "",
       "status": "Active",
       "nodeType": "person",
-      "notionUrl": "https://notion.so/d9377a7483bb4df8886b1e05bdb5bbd1"
+      "notionUrl": "https://notion.so/42d153de561781a58b4ee2c58b48d696"
+    },
+    {
+      "id": "person-14",
+      "name": "Pricilia",
+      "fullName": "Pricilia",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "person",
+      "notionUrl": "https://notion.so/42d153de561781b8b7c7c267efeb617e"
+    },
+    {
+      "id": "person-15",
+      "name": "Walt",
+      "fullName": "Walt",
+      "purpose": "",
+      "status": "Active",
+      "nodeType": "person",
+      "notionUrl": "https://notion.so/42d153de56178126acf1d06166505072"
     }
   ],
   "edges": [
     {
       "source": "circle-0",
-      "target": "circle-8",
+      "target": "circle-6",
       "type": "subcircle",
       "label": "Sub-circle of"
     },
     {
       "source": "circle-1",
-      "target": "circle-8",
+      "target": "circle-6",
       "type": "subcircle",
       "label": "Sub-circle of"
     },
     {
       "source": "circle-2",
-      "target": "circle-8",
+      "target": "circle-7",
       "type": "subcircle",
       "label": "Sub-circle of"
     },
     {
       "source": "circle-3",
-      "target": "circle-8",
+      "target": "circle-7",
       "type": "subcircle",
       "label": "Sub-circle of"
     },
@@ -719,28 +689,36 @@
       "label": "Sub-circle of"
     },
     {
-      "source": "circle-7",
-      "target": "circle-6",
+      "source": "circle-6",
+      "target": "circle-8",
       "type": "subcircle",
       "label": "Sub-circle of"
     },
     {
-      "source": "circle-8",
-      "target": "circle-6",
+      "source": "circle-7",
+      "target": "circle-8",
       "type": "subcircle",
       "label": "Sub-circle of"
+    },
+    {
+      "source": "role-0",
+      "target": "circle-8",
+      "type": "holds",
+      "roleType": "Defined Role",
+      "core": false,
+      "label": "Defined Role"
     },
     {
       "source": "role-1",
-      "target": "circle-7",
+      "target": "circle-8",
       "type": "holds",
-      "roleType": "Facilitator",
-      "core": true,
-      "label": "Facilitator"
+      "roleType": "Defined Role",
+      "core": false,
+      "label": "Defined Role"
     },
     {
       "source": "role-2",
-      "target": "circle-6",
+      "target": "circle-8",
       "type": "holds",
       "roleType": "Defined Role",
       "core": false,
@@ -748,55 +726,55 @@
     },
     {
       "source": "role-3",
-      "target": "circle-7",
+      "target": "circle-8",
       "type": "holds",
-      "roleType": "Secretary",
-      "core": true,
-      "label": "Secretary"
+      "roleType": "Defined Role",
+      "core": false,
+      "label": "Defined Role"
     },
     {
       "source": "role-4",
-      "target": "circle-4",
+      "target": "circle-8",
       "type": "holds",
-      "roleType": "Circle Rep",
-      "core": true,
-      "label": "Circle Rep"
+      "roleType": "Defined Role",
+      "core": false,
+      "label": "Defined Role"
     },
     {
       "source": "role-5",
-      "target": "circle-4",
+      "target": "circle-8",
       "type": "holds",
-      "roleType": "Circle Lead",
-      "core": true,
-      "label": "Circle Lead"
+      "roleType": "Defined Role",
+      "core": false,
+      "label": "Defined Role"
     },
     {
       "source": "role-6",
-      "target": "circle-6",
+      "target": "circle-8",
       "type": "holds",
-      "roleType": "Circle Rep",
-      "core": true,
-      "label": "Circle Rep"
+      "roleType": "Defined Role",
+      "core": false,
+      "label": "Defined Role"
     },
     {
       "source": "role-7",
-      "target": "circle-6",
+      "target": "circle-8",
       "type": "holds",
-      "roleType": "Circle Lead",
-      "core": true,
-      "label": "Circle Lead"
+      "roleType": "Defined Role",
+      "core": false,
+      "label": "Defined Role"
     },
     {
       "source": "role-8",
-      "target": "circle-2",
+      "target": "circle-8",
       "type": "holds",
-      "roleType": "Secretary",
+      "roleType": "Facilitator",
       "core": true,
-      "label": "Secretary"
+      "label": "Facilitator"
     },
     {
       "source": "role-9",
-      "target": "circle-2",
+      "target": "circle-6",
       "type": "holds",
       "roleType": "Circle Rep",
       "core": true,
@@ -804,31 +782,31 @@
     },
     {
       "source": "role-10",
-      "target": "circle-1",
+      "target": "circle-6",
       "type": "holds",
-      "roleType": "Secretary",
+      "roleType": "Circle Lead",
       "core": true,
-      "label": "Secretary"
+      "label": "Circle Lead"
     },
     {
       "source": "role-11",
-      "target": "circle-0",
-      "type": "holds",
-      "roleType": "Secretary",
-      "core": true,
-      "label": "Secretary"
-    },
-    {
-      "source": "role-12",
-      "target": "circle-0",
+      "target": "circle-7",
       "type": "holds",
       "roleType": "Circle Rep",
       "core": true,
       "label": "Circle Rep"
     },
     {
+      "source": "role-12",
+      "target": "circle-7",
+      "type": "holds",
+      "roleType": "Circle Lead",
+      "core": true,
+      "label": "Circle Lead"
+    },
+    {
       "source": "role-13",
-      "target": "circle-3",
+      "target": "circle-8",
       "type": "holds",
       "roleType": "Secretary",
       "core": true,
@@ -836,31 +814,31 @@
     },
     {
       "source": "role-14",
-      "target": "circle-3",
-      "type": "holds",
-      "roleType": "Circle Rep",
-      "core": true,
-      "label": "Circle Rep"
-    },
-    {
-      "source": "role-15",
-      "target": "circle-1",
-      "type": "holds",
-      "roleType": "Circle Rep",
-      "core": true,
-      "label": "Circle Rep"
-    },
-    {
-      "source": "role-16",
-      "target": "circle-1",
+      "target": "circle-8",
       "type": "holds",
       "roleType": "Circle Lead",
       "core": true,
       "label": "Circle Lead"
     },
     {
-      "source": "role-17",
+      "source": "role-15",
+      "target": "circle-7",
+      "type": "holds",
+      "roleType": "Secretary",
+      "core": true,
+      "label": "Secretary"
+    },
+    {
+      "source": "role-16",
       "target": "circle-3",
+      "type": "holds",
+      "roleType": "Circle Rep",
+      "core": true,
+      "label": "Circle Rep"
+    },
+    {
+      "source": "role-17",
+      "target": "circle-4",
       "type": "holds",
       "roleType": "Circle Lead",
       "core": true,
@@ -870,17 +848,9 @@
       "source": "role-18",
       "target": "circle-5",
       "type": "holds",
-      "roleType": "Defined Role",
-      "core": false,
-      "label": "Defined Role"
-    },
-    {
-      "source": "role-18",
-      "target": "circle-7",
-      "type": "holds",
-      "roleType": "Defined Role",
-      "core": false,
-      "label": "Defined Role"
+      "roleType": "Circle Lead",
+      "core": true,
+      "label": "Circle Lead"
     },
     {
       "source": "role-19",
@@ -892,7 +862,7 @@
     },
     {
       "source": "role-20",
-      "target": "circle-7",
+      "target": "circle-1",
       "type": "holds",
       "roleType": "Circle Rep",
       "core": true,
@@ -900,7 +870,7 @@
     },
     {
       "source": "role-21",
-      "target": "circle-7",
+      "target": "circle-1",
       "type": "holds",
       "roleType": "Circle Lead",
       "core": true,
@@ -908,27 +878,27 @@
     },
     {
       "source": "role-22",
-      "target": "circle-8",
-      "type": "holds",
-      "roleType": "Circle Rep",
-      "core": true,
-      "label": "Circle Rep"
-    },
-    {
-      "source": "role-23",
-      "target": "circle-8",
-      "type": "holds",
-      "roleType": "Circle Lead",
-      "core": true,
-      "label": "Circle Lead"
-    },
-    {
-      "source": "role-24",
       "target": "circle-6",
       "type": "holds",
       "roleType": "Defined Role",
       "core": false,
       "label": "Defined Role"
+    },
+    {
+      "source": "role-23",
+      "target": "circle-6",
+      "type": "holds",
+      "roleType": "Facilitator",
+      "core": true,
+      "label": "Facilitator"
+    },
+    {
+      "source": "role-24",
+      "target": "circle-6",
+      "type": "holds",
+      "roleType": "Secretary",
+      "core": true,
+      "label": "Secretary"
     },
     {
       "source": "role-25",
@@ -939,175 +909,157 @@
       "label": "Defined Role"
     },
     {
-      "source": "role-26",
-      "target": "circle-6",
-      "type": "holds",
-      "roleType": "Defined Role",
-      "core": false,
-      "label": "Defined Role"
-    },
-    {
-      "source": "role-27",
-      "target": "circle-8",
-      "type": "holds",
-      "roleType": "Defined Role",
-      "core": false,
-      "label": "Defined Role"
-    },
-    {
-      "source": "role-28",
-      "target": "circle-6",
-      "type": "holds",
-      "roleType": "Defined Role",
-      "core": false,
-      "label": "Defined Role"
-    },
-    {
       "source": "person-0",
-      "target": "role-26",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-1",
-      "target": "role-2",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-2",
-      "target": "role-9",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-3",
-      "target": "role-17",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-4",
-      "target": "role-24",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-5",
       "target": "role-18",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-5",
-      "target": "role-1",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-6",
-      "target": "role-19",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-6",
-      "target": "role-5",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-7",
+      "source": "person-1",
       "target": "role-4",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-7",
-      "target": "role-3",
+      "source": "person-2",
+      "target": "role-16",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-8",
-      "target": "role-20",
+      "source": "person-3",
+      "target": "role-2",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-9",
+      "source": "person-4",
       "target": "role-21",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-10",
-      "target": "role-22",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-11",
-      "target": "role-23",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-12",
-      "target": "role-27",
-      "type": "energizes",
-      "label": "Energizes"
-    },
-    {
-      "source": "person-12",
+      "source": "person-4",
       "target": "role-25",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-12",
-      "target": "role-6",
+      "source": "person-5",
+      "target": "role-22",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-13",
-      "target": "role-28",
+      "source": "person-5",
+      "target": "role-23",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-13",
-      "target": "role-7",
+      "source": "person-6",
+      "target": "role-8",
       "type": "energizes",
       "label": "Energizes"
     },
     {
-      "source": "person-13",
-      "target": "role-0",
+      "source": "person-6",
+      "target": "role-10",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-7",
+      "target": "role-1",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-7",
+      "target": "role-19",
       "type": "energizes",
       "label": "Energizes"
     },
     {
       "source": "person-8",
-      "target": "circle-4",
-      "type": "member",
-      "label": "Member, no role recorded"
+      "target": "role-5",
+      "type": "energizes",
+      "label": "Energizes"
     },
     {
       "source": "person-9",
-      "target": "circle-5",
-      "type": "member",
-      "label": "Member, no role recorded"
+      "target": "role-7",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-9",
+      "target": "role-11",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-10",
+      "target": "role-12",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-12",
+      "target": "role-9",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-12",
+      "target": "role-13",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-13",
+      "target": "role-20",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-13",
+      "target": "role-24",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-14",
+      "target": "role-15",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-15",
+      "target": "role-3",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-15",
+      "target": "role-6",
+      "type": "energizes",
+      "label": "Energizes"
+    },
+    {
+      "source": "person-15",
+      "target": "role-14",
+      "type": "energizes",
+      "label": "Energizes"
     }
   ],
   "meta": {
     "circleCount": 9,
-    "personCount": 14,
-    "roleCount": 29,
-    "vacantRoleCount": 8,
-    "unratifiedRoleCount": 19,
-    "edgeCount": 60,
+    "personCount": 16,
+    "roleCount": 26,
+    "vacantRoleCount": 2,
+    "unratifiedRoleCount": 23,
+    "edgeCount": 58,
     "source": "Notion API — generated by scripts/build-graph.mjs"
   }
 }
