@@ -113,11 +113,19 @@ const NEW = JSON.parse(readFileSync(`${REPO}/notion-sources.json`, "utf8")).sour
 const VC1 = "vc1-ops", VC2 = "vc2-casa", VC3 = "vc3-farm", VC0 = "vc0-blank";
 const VP1 = "vp1", VP2 = "vp2", VP3 = "vp3";
 
+// VC2 is Inherited (status carried, still drawn). VC4 is Retired: left out, and
+// the Active circle under it (VC5) and the role sitting only in it (vr5) must
+// each be named in a warning, since the edge code drops their links silently.
+const VC4 = "vc4-oldbarn", VC5 = "vc5-barntools";
+const circle = (id, name, status, ...parents) => ({ id, properties: {
+  Circle: title(name), Purpose: rtxt(""), "Parent circle": rel(...parents), "Review status": sel(status) } });
 const newCircles = [
-  { id: VC1, properties: { Circle: title("VdL Operations"), Purpose: rtxt("Run it"), "Parent circle": rel() } },
-  { id: VC2, properties: { Circle: title("CasaOps"), Purpose: rtxt("The house"), "Parent circle": rel(VC1) } },
-  { id: VC3, properties: { Circle: title("FarmOps"), Purpose: rtxt(""), "Parent circle": rel(VC1) } },
-  { id: VC0, properties: { Circle: title(""), Purpose: rtxt(""), "Parent circle": rel() } },   // skipped
+  circle(VC1, "VdL Operations", null),
+  circle(VC2, "CasaOps", "Inherited — to review", VC1),
+  circle(VC3, "FarmOps", "Active", VC1),
+  circle(VC0, "", null),                                                        // skipped: no name
+  circle(VC4, "Old Barn", "Retired", VC1),
+  circle(VC5, "Barn Tools", "Active", VC4),
 ];
 const newPeople = [
   { id: VP1, properties: { Name: title("Ana Silva") } },
@@ -143,6 +151,9 @@ const newRolesFarm = [
   { id: "vr4", properties: { Role: title("Compost"), "Role type": sel(null), Purpose: rtxt(""),
       "Review date": dt(null), Circle: rel(VC3), "Filled by": rel(),
       Accountabilities: rtxt("a\nb"), "Review status": sel("Active") } },                      // vacant
+  { id: "vr5", properties: { Role: title("Barn keeper"), "Role type": sel(null), Purpose: rtxt(""),
+      "Review date": dt(null), Circle: rel(VC4), "Filled by": rel(),
+      Accountabilities: rtxt(""), "Review status": sel("Active") } },     // only in a Retired circle; vacant
 ];
 
 // Decision Logs. vr1 (Active) has two Governance Changes, the later one carrying a
@@ -298,12 +309,32 @@ const g = JSON.parse(readFileSync(`${SB}/new-vdl.json`, "utf8"));
 const byName = (n) => g.nodes.find((x) => x.fullName === n || x.name === n);
 const kinds = new Set(g.edges.map((e) => e.type));
 
-check("counts: 3 circles, 3 roles (one Retired left out), 3 people",
-  g.meta.circleCount === 3 && g.meta.roleCount === 3 && g.meta.personCount === 3,
+check("counts: 4 circles (one Retired left out), 4 roles (one Retired left out), 3 people",
+  g.meta.circleCount === 4 && g.meta.roleCount === 4 && g.meta.personCount === 3,
   JSON.stringify(g.meta));
 check("the blank-titled circle row was skipped", !g.nodes.some((n) => n.nodeType === "circle" && !n.name));
 check("Retired role is absent", !g.nodes.some((n) => n.fullName === "Old thing"));
-check("Parent circle became subcircle edges (2)", g.edges.filter((e) => e.type === "subcircle").length === 2);
+check("Retired circle is absent", !g.nodes.some((n) => n.name === "Old Barn"));
+check("Parent circle became subcircle edges (2; none to the Retired circle)",
+  g.edges.filter((e) => e.type === "subcircle").length === 2);
+
+// status carries Review status, on circles and on roles
+const circleNamed = (n) => g.nodes.find((x) => x.nodeType === "circle" && x.name === n);
+check("circle status: Inherited carried", circleNamed("CasaOps")?.status === "Inherited — to review",
+  String(circleNamed("CasaOps")?.status));
+check("circle status: empty defaults to Active", circleNamed("VdL Operations")?.status === "Active");
+check("role status: Inherited carried", byName("Housekeeping")?.status === "Inherited — to review",
+  String(byName("Housekeeping")?.status));
+check("role status: Active carried, and empty defaults to Active",
+  byName("Compost")?.status === "Active" && byName("circleLead: Ops")?.status === "Active");
+
+// what the Retired circle leaves hanging is named, not silently cut loose
+check("a role sitting only in a Retired circle is named in a warning, and drawn unattached",
+  stderr.some((l) => l.includes('warning: Role "Barn keeper" sits only in retired circle "Old Barn"')) &&
+  !g.edges.some((e) => e.type === "holds" && e.source === byName("Barn keeper")?.id));
+check("a circle whose parent is Retired is named in a warning",
+  stderr.some((l) => l.includes('warning: Circle "Barn Tools" has retired parent "Old Barn"')));
+check("the count of retired circles is reported", stderr.includes("left out 1 retired circle(s)"));
 check("holds and energizes are both present", kinds.has("holds") && kinds.has("energizes"),
   [...kinds].join(","));
 check("energizes came from the ROLE side (2 edges, incl. CasaOps)",
@@ -334,7 +365,8 @@ check("ratifiedOn: an Inherited role stays blank even when a Governance Change n
   byName("Housekeeping")?.ratifiedOn === "", String(byName("Housekeeping")?.ratifiedOn));
 check("ratifiedOn: joined by page id across circles; an Interpretation and a wrongly named date don't count",
   byName("Compost")?.ratifiedOn === "2026-06-06", String(byName("Compost")?.ratifiedOn));
-check("a role nobody fills is vacant", byName("Compost")?.vacant === true && g.meta.vacantRoleCount === 1);
+check("a role nobody fills is vacant", byName("Compost")?.vacant === true && g.meta.vacantRoleCount === 2,
+  String(g.meta.vacantRoleCount));
 check("unratifiedRoleCount counts filled-but-unratified only", g.meta.unratifiedRoleCount === 1,
   String(g.meta.unratifiedRoleCount));
 
@@ -342,8 +374,9 @@ check("unratifiedRoleCount counts filled-but-unratified only", g.meta.unratified
 check("a Decision Log missing \"Date decided\" is named in a warning",
   stderr.some((l) => l.includes('FarmOps Decision Log has no property "Date decided"')),
   stderr.filter((l) => l.startsWith("warning")).join(" | ") || "no warnings");
-check("no false warnings: only that one table is missing anything",
-  stderr.filter((l) => l.startsWith("warning")).length === 1,
+check("no false warnings: one missing property, the two Retired-circle cases, nothing else",
+  stderr.filter((l) => l.startsWith("warning")).length === 3 &&
+  stderr.filter((l) => l.includes("has no property")).length === 1,
   stderr.filter((l) => l.startsWith("warning")).join(" | "));
 check("the Inherited role named by a decision is reported",
   stderr.some((l) => /^1 role\(s\) named by a Governance Change are still "Inherited/.test(l)));
@@ -362,6 +395,7 @@ check("the totals say what was skipped and why",
   buildSummary.includes("| VdL Operations Decision Log | 4 | 2 | 1 not a Governance Change, 1 no Role |") &&
   buildSummary.includes("| FarmOps Decision Log | 1 | 0 | 1 no Date decided |") &&
   buildSummary.includes("| VdL Operations Roles | 2 | 1 | 1 Retired |") &&
+  buildSummary.includes("| Circles (Register) | 6 | 4 | 1 no name, 1 Retired |") &&
   buildSummary.includes("| VdL Operations Domains | 4 | 2 | 1 Retired, 1 circle-level (no Role) |") &&
   buildSummary.includes("| FarmOps Domains | 0 | 0 | — |") &&
   buildSummary.includes("| VdL Operations Accountabilities | 3 | 2 | 1 Retired |") &&
@@ -380,7 +414,8 @@ const houseHolds = g.edges.find((e) => e.type === "holds" && e.source === byName
 check("a role with no Circle relation was attributed to its own table's circle",
   houseHolds && houseHolds.target === casaCircle.id,
   JSON.stringify(houseHolds));
-check("every role got exactly one holds edge", g.edges.filter((e) => e.type === "holds").length === 3);
+check("every role got exactly one holds edge, except the one in a Retired circle",
+  g.edges.filter((e) => e.type === "holds").length === 3);
 
 // the live map must not have been touched by any of this
 check("the committed graph.json was never written",
@@ -417,7 +452,7 @@ function runSanity(graph) {
 const good = runSanity(g);
 check("the real vdl fixture PASSES the shipped sanity check", good.pass, good.err.split("\n").slice(0, 3).join(" | "));
 check("the step wrote a summary table", existsSync(`${SB}/summary.md`) &&
-  readFileSync(`${SB}/summary.md`, "utf8").includes("| circles | 3 |"));
+  readFileSync(`${SB}/summary.md`, "utf8").includes("| circles | 4 |"));
 
 const twoCircles = structuredClone(g); twoCircles.meta.circleCount = 2;
 const r1 = runSanity(twoCircles);

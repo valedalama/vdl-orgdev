@@ -351,23 +351,37 @@ async function readVdl() {
   const nodes = [];
   const circleIdByName = new Map();
 
-  const circleTally = readTable("Circles (Register)", circlePages, ["Circle", "Parent circle"]);
+  // Retired circles are left out, like Retired roles, but remembered: anything
+  // still pointing at one is reported below rather than silently cut loose.
+  const retiredCircleNames = new Map();             // page id -> name
+
+  const circleTally = readTable("Circles (Register)", circlePages, ["Circle", "Parent circle", "Review status"]);
   circlePages.forEach((page, i) => {
     const props = page.properties;
     const name = extractText(props["Circle"]);
     if (!name) { skip(circleTally, "no name"); return; }
+    // Indexed even when Retired, so a role falling back to a retired circle's
+    // table is caught by the orphan check below instead of losing its circle.
+    circleIdByName.set(name.trim().toLowerCase(), page.id);
+    const reviewStatus = extractSelect(props["Review status"]) || "Active";
+    if (reviewStatus === "Retired") {
+      skip(circleTally, "Retired");
+      retiredCircleNames.set(page.id, name);
+      return;
+    }
     circleTally.used++;
     nodes.push({
       id: `circle-${i}`,
       notionId: page.id,
       name,
       purpose: extractText(props["Purpose"]),
-      status: "Active",
+      // Carried as is: the renderer already shows status in the detail panel and
+      // offers it under Colour by, for circles as for roles. See issue #19.
+      status: reviewStatus,
       nodeType: "circle",
       level: 0,                                     // assigned properly by assignLevels
       superCircleNotionIds: extractRelationIds(props["Parent circle"]),
     });
-    circleIdByName.set(name.trim().toLowerCase(), page.id);
   });
 
   // role -> the people energizing it, inverted below into per-person lists so
@@ -428,7 +442,7 @@ async function readVdl() {
         domainCount: domainsByRole.get(page.id) || 0,
         accountabilityCount,
         circleNotionIds,
-        status: "Active",
+        status: reviewStatus,                       // Active or "Inherited — to review"
         ratifiedOn: reviewStatus === "Active" ? decided : "",
         reviewDate: extractDate(props["Review date"]),
       });
@@ -458,6 +472,32 @@ async function readVdl() {
     });
   });
 
+  // What a Retired circle leaves hanging. The shared edge code drops any edge to a
+  // circle that isn't drawn, and says nothing, so these are named here instead.
+  // Whether retiring a circle should retire what is in it is a governance
+  // question, not this script's: it reports, and the map shows them unattached.
+  if (retiredCircleNames.size) {
+    const circleNames = (ids) => ids.map((id) => `"${retiredCircleNames.get(id)}"`).join(", ");
+    for (const n of nodes) {
+      if (n.nodeType === "role" && n.circleNotionIds.length > 0 &&
+          n.circleNotionIds.every((id) => retiredCircleNames.has(id))) {
+        warnings.push(
+          `Role "${n.fullName}" sits only in retired circle ${circleNames(n.circleNotionIds)}: ` +
+          `drawn unattached. Retire the role or move it.`,
+        );
+      }
+      if (n.nodeType === "circle") {
+        const retiredParents = n.superCircleNotionIds.filter((id) => retiredCircleNames.has(id));
+        if (retiredParents.length) {
+          warnings.push(
+            `Circle "${n.name}" has retired parent ${circleNames(retiredParents)}: drawn without ` +
+            `its parent link, so one level below the top. Retire it or give it a new parent.`,
+          );
+        }
+      }
+    }
+    console.error(`left out ${retiredCircleNames.size} retired circle(s)`);
+  }
   if (retired) console.error(`left out ${retired} retired role(s)`);
   if (attributedByTable) {
     console.error(
