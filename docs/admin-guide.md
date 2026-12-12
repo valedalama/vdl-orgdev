@@ -1,5 +1,10 @@
 # VdL OrgDev — Data Administration Guide
 
+> ⚠️ **Old workspace — kept for history, not reference** *(2026-12-12)*. This document describes
+> the **old OrgDev Notion workspace**, now archived and read-only. The structure is kept in the VdL
+> Notion workspace since 2026-12-11; see the Secretary Manual
+> ([English](en/secretary-manual.md) · [português](pt/manual-do-secretario.md)).
+
 ## Purpose
 
 This document maps every data administration scenario in the Holacracy OrgDev system: what changes are made manually, what cascades automatically, where the UX traps are, and what safeguards are needed. It exists because Notion's table-view UX makes it dangerously easy to delete entire records when you only meant to edit a relation field.

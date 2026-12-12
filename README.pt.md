@@ -41,7 +41,7 @@ https://valedalama.github.io/vdl-orgdev/handbook/en/. Os ficheiros-fonte estão 
 [`handbook/`](handbook/).
 
 **O mapa da organização** está em **https://valedalama.github.io/vdl-orgdev/** — gerado a partir do
-Notion. Leia primeiro o aviso na secção seguinte.
+espaço VdL no Notion. Leia primeiro a secção seguinte.
 
 ---
 
@@ -64,18 +64,24 @@ Se quiser propor uma alteração, há três caminhos e todos servem:
 
 O que **não** funciona é editar um `.docx` ou um `.pages` e esperar que a alteração fique.
 
-### 2. O mapa e o Manual ainda não dizem o mesmo
+### 2. Como ler o mapa *(desde 2026-12-12)*
 
-⚠️ O Manual descreve **quatro** Círculos: Âncora, Operações, Casa e Quinta Regenerativa. O mapa,
-que é gerado a partir do Notion, mostra **nove**, com nomes diferentes e a dois níveis — e não
-mostra o Círculo Âncora.
+O mapa é gerado a partir do espaço VdL no Notion. Mostra os três Círculos em funcionamento —
+**VdL Operations, CasaOps e FarmOps** (no Manual: Operações, Casa e Quinta Regenerativa) — e seis
+sub-círculos antigos, vindos do espaço anterior. O **Círculo Âncora** não aparece: já não está
+ativo, e o VdL Operations vai decidir se passa a ser o Círculo Âncora ou se assume os seus Domínios
+e Políticas.
 
-Isto não é um erro de software. São dois retratos da organização feitos em momentos diferentes: o
-Manual descreve a estrutura que decidimos ter, e o Notion guarda a estrutura que ficou registada
-até agora. **Reconciliar os dois é uma decisão de governança**, e está na agenda da primeira
-Reunião de Governança.
+**Dois estados.** Tudo o que foi herdado — do Manual, que foi adotado apenas por silêncio, ou do
+antigo espaço OrgDev — está marcado ***Inherited — to review*** (herdado, a rever) até o Círculo
+dar o seu consentimento, através do pacote de revisão desse Círculo no Notion. Só o que um Círculo
+consentiu aparece como **Active** (em vigor), e a data de ratificação de um Papel é a data da
+decisão de governança que o fixou.
 
-Até lá: **o Manual é o que vale.**
+**Para ver os estados no mapa:** carregue em `c` para abrir os controlos e escolha *Colour by →
+Status*.
+
+Até um Círculo ter revisto o seu pacote: **o Manual continua a ser a referência de trabalho.**
 
 ### 3. O Manual é definitivo; a Constituição é a base
 
@@ -98,7 +104,7 @@ um defeito, e corrige-se. Está explicado no documento 04 e no documento 10.
 | `handbook/pt/` | **O Manual de Governança**, em português. A versão definitiva |
 | `handbook/en/` | O Manual em inglês — tradução da versão portuguesa |
 | `docs/pt/` | Guias práticos em português, incluindo o Manual do Secretário |
-| `docs/` | Documentação técnica, em inglês — para quem administra o Notion |
+| `docs/` | Documentação técnica, em inglês. A maior parte descreve o **antigo** espaço OrgDev no Notion e é guardada só por história |
 | `index.html`, `graph.json` | O mapa da organização e os dados que o alimentam |
 | `scripts/` | Os programas que geram os documentos e o mapa |
 | `archive/` | Material antigo, guardado por história. **Não é referência** |

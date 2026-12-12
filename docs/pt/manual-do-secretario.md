@@ -70,10 +70,12 @@ participantes durante a reunião** — quem a conduz é o Facilitador, não o Se
 
 ## 3. O Registo de Decisões — o que lá vai
 
-> ✅ **Criado a 2026-08-20.** O Registo de Decisões está no Notion, ao lado dos Círculos, dos Papéis
-> e dos restantes: **[abrir](https://www.notion.so/3c236f74375881229074ffbb591f96de)**. Começa vazio de propósito — a SOP de 2026-08-12 é explícita:
-> um registo com história inventada vale menos do que um que começa limpo numa data conhecida.
-> **A primeira Reunião de Governança escreve a entrada número um.**
+> ✅ **Mudou a 2026-12-11: um Registo de Decisões por Círculo.** O Registo de cada Círculo está na
+> página desse Círculo no espaço VdL do Notion, ao lado dos seus Papéis, Domínios,
+> Responsabilidades e Políticas: **[VdL Operations](https://www.notion.so/42b153de56178013b212d84e4c1f8513)** · **[CasaOps](https://www.notion.so/0ac153de56178232befa015c3fdf5cd1)** ·
+> **[FarmOps](https://www.notion.so/628153de561782188bb80111fa1be5da)**. Os Círculos e as Pessoas estão no **[Registo de Governança](https://www.notion.so/433153de561780efbe96eec01663a722)**,
+> partilhado. Cada Secretário edita a página do seu Círculo. O registo criado a 2026-08-20 no
+> antigo espaço OrgDev está arquivado e é só de leitura.
 >
 > A especificação completa — todos os campos, e porquê — está na SOP *VdL Secretary SOP — Decision
 > Log, Permissions & the Meeting-to-Record Workflow*. Esta secção é o resumo para quem o usa.
@@ -126,6 +128,19 @@ Há dois sítios, e a linha entre eles é firme:
 Se é sobre *como nos descrevemos* ou *como funcionamos*, é o **Manual**.
 
 Quase todo o trabalho corrente de um Secretário é Notion. O Manual muda poucas vezes por ano.
+
+### Linhas herdadas e Review status
+
+A maior parte das linhas na página do seu Círculo veio do Manual ou do antigo espaço, e está
+marcada **Review status: *Inherited — to review*** (herdado, a rever). Não estão em vigor até o
+Círculo dar o seu consentimento. O **pacote de revisão** do Círculo (com ligação no topo da página)
+explica como. Depois da reunião, regista o resultado no Registo de Decisões e muda o Review status
+de cada linha: as que ficam ou são alteradas passam a **Active**, as que saem passam a **Retired**.
+Nada é apagado.
+
+**O mapa público lê o Review status**, por isso só mostra como Active o que o Círculo consentiu. A
+data de ratificação de um Papel no mapa vem do seu Registo de Decisões: a entrada **Governance
+Change** mais recente ligada a esse Papel.
 
 ### Se a decisão altera o Manual
 

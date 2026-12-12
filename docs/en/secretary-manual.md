@@ -74,10 +74,11 @@ during the meeting** — and it is the Facilitator who runs it, not the Secretar
 
 ## 3. The Decision Log — what goes in it
 
-> ✅ **Created 2026-08-20.** The Decision Log lives in Notion, alongside Circles, Roles and the
-> rest: **[open it](https://www.notion.so/3c236f74375881229074ffbb591f96de)**. It starts empty on purpose — the 2026-08-12 SOP is explicit that a log
-> containing invented history is worth less than one that starts clean on a known date. **The first
-> Governance Meeting writes entry number one.**
+> ✅ **Moved 2026-12-11: one Decision Log per Circle.** Each Circle's Decision Log is on that
+> Circle's own page in the VdL Notion workspace, next to its Roles, Domains, Accountabilities and
+> Policies: **[VdL Operations](https://www.notion.so/42b153de56178013b212d84e4c1f8513)** · **[CasaOps](https://www.notion.so/0ac153de56178232befa015c3fdf5cd1)** · **[FarmOps](https://www.notion.so/628153de561782188bb80111fa1be5da)**. Circles and
+> People are in the shared **[Governance Register](https://www.notion.so/433153de561780efbe96eec01663a722)**. Each Secretary edits their own Circle's
+> page. The log created on 2026-08-20 in the old OrgDev workspace is archived and read-only.
 >
 > The full specification — every field, and why — is in the SOP *VdL Secretary SOP — Decision Log,
 > Permissions & the Meeting-to-Record Workflow*. This section is the summary for whoever uses it.
@@ -129,6 +130,18 @@ There are two places, and the line between them is firm:
 **Notion**. If it is about *how we describe ourselves* or *how we work*, it is the **Handbook**.
 
 Almost all of a Secretary's routine work is Notion. The Handbook changes a few times a year.
+
+### Inherited rows and Review status
+
+Most rows on your Circle's page came from the Handbook or the old workspace, and are marked
+**Review status: *Inherited — to review***. They are not in force until your Circle consents to them.
+Your Circle's **review pack** (linked at the top of its page) explains how. After the meeting, you
+record the outcome in the Decision Log and set each row's Review status: rows kept or changed become
+**Active**, rows dropped become **Retired**. Nothing is deleted.
+
+**The public map reads Review status**, so it shows only what the Circle has consented to as Active.
+A Role's ratified date on the map comes from your Decision Log: the latest **Governance Change**
+entry linked to that Role.
 
 ### If the decision changes the Handbook
 

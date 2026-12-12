@@ -1,5 +1,10 @@
 # OrgDev Notion Database Schema — Complete Reference
 
+> ⚠️ **Old workspace — kept for history, not reference** *(2026-12-12)*. This document describes
+> the **old OrgDev Notion workspace**, now archived and read-only. The structure is kept in the VdL
+> Notion workspace since 2026-12-11; see the Secretary Manual
+> ([English](en/secretary-manual.md) · [português](pt/manual-do-secretario.md)).
+
 **Last Updated:** 2026-02-07 (Opus 4.6 session)
 **Status:** Fix #1 complete, Fix #2 pending
 

@@ -1,5 +1,10 @@
 # OrgDev User Stories Backlog
 
+> ⚠️ **Old workspace — kept for history, not reference** *(2026-12-12)*. This document describes
+> the **old OrgDev Notion workspace**, now archived and read-only. The structure is kept in the VdL
+> Notion workspace since 2026-12-11; see the Secretary Manual
+> ([English](en/secretary-manual.md) · [português](pt/manual-do-secretario.md)).
+
 **Created:** 2026-02-08
 **Source:** Walt's data admin experience during Phase A cleanup
 **Status:** Draft for review and prioritization

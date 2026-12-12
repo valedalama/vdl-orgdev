@@ -1,5 +1,10 @@
 # VdL OrgDev — Standard Operating Procedure: Data Entry Checklists
 
+> ⚠️ **Old workspace — kept for history, not reference** *(2026-12-12)*. This document describes
+> the **old OrgDev Notion workspace**, now archived and read-only. The structure is kept in the VdL
+> Notion workspace since 2026-12-11; see the Secretary Manual
+> ([English](en/secretary-manual.md) · [português](pt/manual-do-secretario.md)).
+
 **Purpose:** Step-by-step checklists for all common data administration tasks in the OrgDev Notion workspace.
 
 **Last Updated:** 2026-02-09 (Sonnet 4.5)
