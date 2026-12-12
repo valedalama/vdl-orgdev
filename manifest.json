@@ -3,7 +3,7 @@
   "title": "Quinta Vale da Lama",
   "mode": "view",
   "badge": "From Notion — generated",
-  "banner": "<b>Provisional.</b> This map is generated live from Notion and shows the structure as currently recorded. The Governance Handbook describes four Circles — Anchor, Operations, Casa, Regenerative Farm — and this view does not yet match it. Reconciling the two is on the agenda for the first Governance Meeting. Until then the Handbook is what holds.",
+  "banner": "<b>Provisional.</b> This map is generated from the VdL Notion workspace. Items marked <i>Inherited — to review</i> came from the Handbook or the old workspace and are not yet consented to by their Circle; press <b>c</b>, then Colour by → Status, to see them. Until a Circle has reviewed them, the Handbook remains the working reference.",
   "links": [
     {
       "label": "Read the Handbook",
