@@ -1,0 +1,53 @@
+name: Check scripts
+
+# Runs the offline guards for the two Notion generators. See issue #19.
+#
+#   scripts/test/graph-sources.test.mjs       build-graph.mjs: orgdev output against
+#                                             scripts/test/expected/orgdev-graph.json, the
+#                                             vdl reader's mapping, and the sanity step
+#                                             shipped in preview-graph-vdl.yml
+#   scripts/test/sheets-equivalence.test.mjs  build-validation-sheets.mjs against
+#                                             scripts/test/expected/validation/
+#
+# Both stub fetch, so this needs no Notion key and no network. It says nothing
+# about Notion being reachable, and everything about the generators still
+# producing what they produced before. That is why it can run on every push,
+# where the workflows that talk to Notion cannot.
+
+on:
+  push:
+    paths:
+      - "scripts/**"
+      - "notion-sources.json"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "scripts/**"
+      - "notion-sources.json"
+      - ".github/workflows/**"
+
+# Read-only: it checks, it never commits.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # graph-sources part C reads preview-graph-vdl.yml with Ruby's YAML parser,
+      # so the sanity step it runs is the text that ships. ubuntu-latest has Ruby;
+      # this makes a missing one fail here, by name, rather than mid-test.
+      - name: Ruby is present
+        run: ruby --version
+
+      - name: build-graph.mjs
+        run: node scripts/test/graph-sources.test.mjs
+
+      - name: build-validation-sheets.mjs
+        run: node scripts/test/sheets-equivalence.test.mjs
