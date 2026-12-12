@@ -42,10 +42,14 @@ jobs:
         with:
           node-version: "20"
 
+      # Builds the default source in notion-sources.json, which is the VdL
+      # workspace since the switch on issue #19 (2026-12-12): so the VdL key,
+      # and only that one, so the live job has no quiet route back to the old
+      # workspace. The sheets below still read the old one, with its own key.
       - name: Build graph.json from Notion
         if: steps.gate.outputs.skip != 'true'
         env:
-          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_API_KEY_VDL: ${{ secrets.NOTION_API_KEY_VDL }}
         run: node scripts/build-graph.mjs
 
       - name: Rebuild the per-circle validation sheets

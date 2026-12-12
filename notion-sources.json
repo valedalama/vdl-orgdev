@@ -13,9 +13,11 @@
     "rows, because the two workspaces name their fields differently.",
     "",
     "'default' is what the scheduled run builds. Changing it switches the live map, so it",
-    "moves only when the Planner says so on issue #19."
+    "moves only when the Planner says so on an issue. It moved from 'orgdev' to 'vdl' on",
+    "the Planner's 'switch' on issue #19 (2026-12-12). 'orgdev' stays selectable with",
+    "--source=orgdev, and its output is still guarded by scripts/test/graph-sources.test.mjs."
   ],
-  "default": "orgdev",
+  "default": "vdl",
   "sources": {
     "orgdev": {
       "label": "OrgDev (original, frozen)",

@@ -242,8 +242,14 @@ function makeFetch(tables, paginate) {
 const oldTables = { [OLD.circles]: oldCircles, [OLD.people]: oldPeople, [OLD.roles]: oldRoles };
 globalThis.fetch = makeFetch(oldTables, OLD.roles);
 
+// Named, not left to the default: since the switch on #19 the default is vdl,
+// and the old path is only reached by asking for it.
+const SOURCES = JSON.parse(readFileSync(`${REPO}/notion-sources.json`, "utf8"));
+check("the default source is vdl (the switch on #19); orgdev is still defined",
+  SOURCES.default === "vdl" && SOURCES.sources?.orgdev?.schema === "orgdev", `default=${SOURCES.default}`);
+
 process.env.NOTION_API_KEY = "fake-orgdev-key";
-delete process.env.MAP_SOURCE;                      // the default in notion-sources.json
+process.env.MAP_SOURCE = "orgdev";
 process.env.GRAPH_OUT = `${SB}/orgdev.json`;
 process.argv = [process.argv[0], "test"];
 await import(`file://${REPO}/scripts/build-graph.mjs?case=orgdev`);

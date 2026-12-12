@@ -14,8 +14,8 @@
 // the same intermediate fields, edges, vacancy and meta are derived by the
 // same code for both. See issue #19.
 //
-// Run:  NOTION_API_KEY=... node scripts/build-graph.mjs
-//       NOTION_API_KEY_VDL=... node scripts/build-graph.mjs --source=vdl --out=/tmp/graph.json
+// Run:  NOTION_API_KEY_VDL=... node scripts/build-graph.mjs          (the default: vdl)
+//       NOTION_API_KEY=... node scripts/build-graph.mjs --source=orgdev --out=/tmp/graph.json
 // CI:   .github/workflows/refresh-graph.yml       — scheduled, the default source, commits.
 //       .github/workflows/preview-graph-vdl.yml   — on demand, --source=vdl, artifact only.
 // ═══════════════════════════════════════════════════════════════
