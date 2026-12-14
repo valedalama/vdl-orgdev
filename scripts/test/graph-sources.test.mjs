@@ -140,6 +140,10 @@ const newRolesOps = [
   { id: "vr2", properties: { Role: title("Old thing"), "Role type": sel("Defined Role"),
       Purpose: rtxt(""), "Review date": dt(null), Circle: rel(VC1), "Filled by": rel(VP3),
       Accountabilities: rtxt("x"), "Review status": sel("Retired") } },                        // left out
+  // a core role ratified by an Election alone (#20)
+  { id: "vr6", properties: { Role: title("Secretary: Ops"), "Role type": sel("Secretary"),
+      Purpose: rtxt(""), "Review date": dt(null), Circle: rel(VC1), "Filled by": rel(VP2),
+      Accountabilities: rtxt(""), "Review status": sel("Active") } },
 ];
 const newRolesCasa = [
   // Circle relation EMPTY: must fall back to this table's circle
@@ -154,10 +158,16 @@ const newRolesFarm = [
   { id: "vr5", properties: { Role: title("Barn keeper"), "Role type": sel(null), Purpose: rtxt(""),
       "Review date": dt(null), Circle: rel(VC4), "Filled by": rel(),
       Accountabilities: rtxt(""), "Review status": sel("Active") } },     // only in a Retired circle; vacant
+  // an ordinary role named only by an Election: stays unratified (#20)
+  { id: "vr7", properties: { Role: title("Seed library"), "Role type": sel("Defined Role"), Purpose: rtxt(""),
+      "Review date": dt(null), Circle: rel(VC3), "Filled by": rel(VP3),
+      Accountabilities: rtxt(""), "Review status": sel("Active") } },
 ];
 
-// Decision Logs. vr1 (Active) has two Governance Changes, the later one carrying a
-// time, and an even later Election that must not count. vr3 is Inherited: a
+// Decision Logs. vr1 (Active, Circle Lead) has two Governance Changes, the later
+// one carrying a time, and an even later Election, which wins because the role is
+// core (#20). vr6 (Secretary) has only an Election: ratified. vr7 (Defined Role)
+// has only an Election: unratified, and the row is skipped. vr3 is Inherited: a
 // Governance Change names it, and it must stay unratified. vr4 (FarmOps) is
 // ratified from CasaOps' log, because rows join by page id, not by circle.
 // FarmOps' log calls its date "Date" — a wrong name must warn, and its row
@@ -171,6 +181,8 @@ const newLogOps = [
   decision("Governance Change", "2026-05-10T09:30:00.000+01:00", "vr1"),
   decision("Election", "2026-09-01", "vr1"),
   decision("Governance Change", "2026-02-02"),                                   // a policy: no Role
+  decision("Election", "2026-08-08", "vr6"),
+  decision("Election", "2026-08-09", "vr7"),
 ];
 const newLogCasa = [
   decision("Governance Change", "2026-04-04", "vr3"),
@@ -315,8 +327,8 @@ const g = JSON.parse(readFileSync(`${SB}/new-vdl.json`, "utf8"));
 const byName = (n) => g.nodes.find((x) => x.fullName === n || x.name === n);
 const kinds = new Set(g.edges.map((e) => e.type));
 
-check("counts: 4 circles (one Retired left out), 4 roles (one Retired left out), 3 people",
-  g.meta.circleCount === 4 && g.meta.roleCount === 4 && g.meta.personCount === 3,
+check("counts: 4 circles (one Retired left out), 6 roles (one Retired left out), 3 people",
+  g.meta.circleCount === 4 && g.meta.roleCount === 6 && g.meta.personCount === 3,
   JSON.stringify(g.meta));
 check("the blank-titled circle row was skipped", !g.nodes.some((n) => n.nodeType === "circle" && !n.name));
 check("Retired role is absent", !g.nodes.some((n) => n.fullName === "Old thing"));
@@ -343,8 +355,8 @@ check("a circle whose parent is Retired is named in a warning",
 check("the count of retired circles is reported", stderr.includes("left out 1 retired circle(s)"));
 check("holds and energizes are both present", kinds.has("holds") && kinds.has("energizes"),
   [...kinds].join(","));
-check("energizes came from the ROLE side (2 edges, incl. CasaOps)",
-  g.edges.filter((e) => e.type === "energizes").length === 2,
+check("energizes came from the ROLE side (4 edges, incl. CasaOps)",
+  g.edges.filter((e) => e.type === "energizes").length === 4,
   String(g.edges.filter((e) => e.type === "energizes").length));
 check("no member edges: this workspace records no circle membership",
   g.edges.filter((e) => e.type === "member").length === 0);
@@ -365,15 +377,20 @@ check("core role renamed to its type, fullName kept",
 check("missing Role type defaults to Defined Role, not core",
   byName("Housekeeping")?.roleType === "Defined Role" && byName("Housekeeping")?.core === false);
 check("Review date mapped", byName("circleLead: Ops")?.reviewDate === "2027-01-01");
-check("ratifiedOn: the latest Governance Change, as YYYY-MM-DD; a later Election doesn't count",
-  byName("circleLead: Ops")?.ratifiedOn === "2026-05-10", String(byName("circleLead: Ops")?.ratifiedOn));
+check("ratifiedOn, core role: a newer Election beats an older Governance Change (#20)",
+  byName("circleLead: Ops")?.ratifiedOn === "2026-09-01", String(byName("circleLead: Ops")?.ratifiedOn));
+check("ratifiedOn, core role: an Election alone ratifies (#20)",
+  byName("Secretary: Ops")?.ratifiedOn === "2026-08-08", String(byName("Secretary: Ops")?.ratifiedOn));
+check("ratifiedOn, ordinary role: an Election alone leaves it blank (#20)",
+  byName("Seed library")?.ratifiedOn === "", String(byName("Seed library")?.ratifiedOn));
 check("ratifiedOn: an Inherited role stays blank even when a Governance Change names it",
   byName("Housekeeping")?.ratifiedOn === "", String(byName("Housekeeping")?.ratifiedOn));
 check("ratifiedOn: joined by page id across circles; an Interpretation and a wrongly named date don't count",
   byName("Compost")?.ratifiedOn === "2026-06-06", String(byName("Compost")?.ratifiedOn));
 check("a role nobody fills is vacant", byName("Compost")?.vacant === true && g.meta.vacantRoleCount === 2,
   String(g.meta.vacantRoleCount));
-check("unratifiedRoleCount counts filled-but-unratified only", g.meta.unratifiedRoleCount === 1,
+check("unratifiedRoleCount counts filled-but-unratified only (Housekeeping, Seed library)",
+  g.meta.unratifiedRoleCount === 2,
   String(g.meta.unratifiedRoleCount));
 
 // a property under the wrong name warns instead of reading as blank
@@ -385,7 +402,7 @@ check("no false warnings: one missing property, the two Retired-circle cases, no
   stderr.filter((l) => l.includes("has no property")).length === 1,
   stderr.filter((l) => l.startsWith("warning")).join(" | "));
 check("the Inherited role named by a decision is reported",
-  stderr.some((l) => /^1 role\(s\) named by a Governance Change are still "Inherited/.test(l)));
+  stderr.some((l) => /^1 role\(s\) named by a ratifying decision are still "Inherited/.test(l)));
 
 // totals per table, in the run summary
 const buildSummary = existsSync(BUILD_SUMMARY) ? readFileSync(BUILD_SUMMARY, "utf8") : "";
@@ -398,9 +415,10 @@ check("the run summary has a Sources read table with every table in it",
     .every((t) => buildSummary.includes(`| ${t} |`)),
   JSON.stringify(buildSummary.slice(0, 200)));
 check("the totals say what was skipped and why",
-  buildSummary.includes("| VdL Operations Decision Log | 4 | 2 | 1 not a Governance Change, 1 no Role |") &&
+  buildSummary.includes("| VdL Operations Decision Log | 6 | 4 | 1 no Role, 1 Election on a non-core role |") &&
+  buildSummary.includes("| CasaOps Decision Log | 3 | 2 | 1 not a Governance Change or Election |") &&
   buildSummary.includes("| FarmOps Decision Log | 1 | 0 | 1 no Date decided |") &&
-  buildSummary.includes("| VdL Operations Roles | 2 | 1 | 1 Retired |") &&
+  buildSummary.includes("| VdL Operations Roles | 3 | 2 | 1 Retired |") &&
   buildSummary.includes("| Circles (Register) | 6 | 4 | 1 no name, 1 Retired |") &&
   buildSummary.includes("| VdL Operations Domains | 4 | 2 | 1 Retired, 1 circle-level (no Role) |") &&
   buildSummary.includes("| FarmOps Domains | 0 | 0 | — |") &&
@@ -412,7 +430,7 @@ check("the warning is in the run summary too", buildSummary.includes("**Warnings
 check("the notes are in the run summary: the text fallback and the decided-but-Inherited role",
   buildSummary.includes("**Notes**") &&
   buildSummary.includes("- 1 role(s) have no rows in an Accountabilities table") &&
-  buildSummary.includes('- 1 role(s) named by a Governance Change are still "Inherited'));
+  buildSummary.includes('- 1 role(s) named by a ratifying decision are still "Inherited'));
 
 // the fallback: Housekeeping had an EMPTY Circle relation
 const casaCircle = g.nodes.find((n) => n.name === "CasaOps");
@@ -421,7 +439,7 @@ check("a role with no Circle relation was attributed to its own table's circle",
   houseHolds && houseHolds.target === casaCircle.id,
   JSON.stringify(houseHolds));
 check("every role got exactly one holds edge, except the one in a Retired circle",
-  g.edges.filter((e) => e.type === "holds").length === 3);
+  g.edges.filter((e) => e.type === "holds").length === 5);
 
 // the live map must not have been touched by any of this
 check("the committed graph.json was never written",

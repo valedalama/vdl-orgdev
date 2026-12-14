@@ -214,9 +214,10 @@ async function readOrgdev() {
 //    and its non-empty lines are counted only when the tables give the role
 //    none. Never the two added: anything typed into the text after the import
 //    would then be counted twice (Planner, #19, 2026-12-12).
-// 4. Ratification is not a field on the role. It is the latest Governance Change
-//    in the circle's Decision Log whose Role links to the role. See
-//    latestGovernanceChange below.
+// 4. Ratification is not a field on the role. It is the latest ratifying
+//    decision in any circle's Decision Log whose Role links to the role: a
+//    Governance Change, or for a core role also an Election. See
+//    latestRatifyingDecision below.
 // 5. Domains are rows in each circle's Domains table, not a relation on the
 //    role. A row counts for the role its Role relation links to; an empty Role
 //    means the domain belongs to the circle itself. See countLinkedRows below.
@@ -270,15 +271,21 @@ function reportSources() {
 }
 
 // ── ratification ─────────────────────────────────────────────────────────────
-// A role is ratified by the latest Governance Change that names it. Other kinds
-// of decision don't count: an Election decides who fills a role, not what the
-// role is (Planner, #19, 2026-12-12). Rows are joined to roles by the Role
-// relation's page id, across every circle's log, so the circle a log belongs to
-// is a label only.
+// A role is ratified by the latest Governance Change that names it: an Election
+// decides who fills a role, not what the role is (Planner, #19, 2026-12-12).
 //
-// Dates are kept to YYYY-MM-DD, as the other workspace stores them, so a row
-// carrying a time can't outrank a later date by string comparison.
+// Core roles are the exception (Planner, #20, 2026-12-14). Circle Lead, Circle
+// Rep, Facilitator and Secretary exist in every circle by the constitution, so
+// no Governance Change will ever name them; what makes their holder legitimate
+// is an Election (a Circle Lead appointment is logged as one). For these, the
+// latest Election or Governance Change counts. Other kinds of decision never do.
+//
+// Rows are joined to roles by the Role relation's page id, across every circle's
+// log, so the circle a log belongs to is a label only. Dates are kept to
+// YYYY-MM-DD, as the other workspace stores them, so a row carrying a time can't
+// outrank a later date by string comparison.
 const GOVERNANCE_CHANGE = "Governance Change";
+const ELECTION = "Election";
 
 // ── rows that hang off a role ────────────────────────────────────────────────
 // Domains and Accountabilities live in their own tables, one per
@@ -302,17 +309,25 @@ function countLinkedRows(tables, kind) {
   return counts;
 }
 
-function latestGovernanceChange(logTables) {
+// roleTypeById: role page id -> Role type. A role it doesn't know is not core.
+function latestRatifyingDecision(logTables, roleTypeById) {
   const latest = new Map();
   for (const t of logTables) {
     const tally = readTable(`${t.circle} Decision Log`, t.pages, ["Role", "Date decided", "Type"]);
     for (const page of t.pages) {
       const p = page.properties;
-      if (extractSelect(p["Type"]) !== GOVERNANCE_CHANGE) { skip(tally, "not a Governance Change"); continue; }
+      const type = extractSelect(p["Type"]);
+      if (type !== GOVERNANCE_CHANGE && type !== ELECTION) {
+        skip(tally, "not a Governance Change or Election"); continue;
+      }
       const date = extractDate(p["Date decided"]).slice(0, 10);
       if (!date) { skip(tally, "no Date decided"); continue; }
-      const roleIds = extractRelationIds(p["Role"]);
+      let roleIds = extractRelationIds(p["Role"]);
       if (roleIds.length === 0) { skip(tally, "no Role"); continue; }
+      if (type === ELECTION) {
+        roleIds = roleIds.filter((id) => CORE_ROLE_TYPES.includes(roleTypeById.get(id)));
+        if (roleIds.length === 0) { skip(tally, "Election on a non-core role"); continue; }
+      }
       tally.used++;
       for (const id of roleIds) {
         if (!latest.has(id) || date > latest.get(id)) latest.set(id, date);
@@ -338,7 +353,15 @@ async function readVdl() {
   if (!source.decisionLogs) {
     warnings.push(`No "decisionLogs" in notion-sources.json: every role reads as unratified.`);
   }
-  const ratifiedByRole = latestGovernanceChange(decisionLogTables);
+  // The ratification rule depends on a role's type, so the types are looked up
+  // first. No tally here: the roles are tallied once, where they are read below.
+  const roleTypeById = new Map();
+  for (const t of roleTables) {
+    for (const page of t.pages) {
+      roleTypeById.set(page.id, extractSelect(page.properties["Role type"]) || "Defined Role");
+    }
+  }
+  const ratifiedByRole = latestRatifyingDecision(decisionLogTables, roleTypeById);
   if (!source.domains) {
     warnings.push(`No "domains" in notion-sources.json: every role reads 0 domains.`);
   }
@@ -507,7 +530,7 @@ async function readVdl() {
   }
   if (decidedButInherited) {
     notes.push(
-      `${decidedButInherited} role(s) named by a Governance Change are still "Inherited — to review", ` +
+      `${decidedButInherited} role(s) named by a ratifying decision are still "Inherited — to review", ` +
       `so they are drawn unratified until their review status changes.`,
     );
   }
